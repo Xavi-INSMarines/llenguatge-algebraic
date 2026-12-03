@@ -199,7 +199,7 @@
                                     </div>
                                     <div>
                                         <span class="module-title block text-sm font-bold text-slate-800">3. Monomis</span>
-                                        <span class="module-sub block text-xs font-medium text-slate-500">Multiplicacions, Divisions i Potències</span>
+                                        <span class="module-sub block text-xs font-medium text-slate-500">Altres operacions</span>
                                     </div>
                                 </div>
                                 <i data-lucide="circle" class="module-check w-4 h-4 text-slate-300 shrink-0"></i>
@@ -2707,15 +2707,17 @@
                         iconBox.className = 'module-icon w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 transition-colors';
                         titleEl.className = 'module-title block text-sm font-bold text-indigo-950';
                         subEl.className = 'module-sub block text-xs font-semibold text-indigo-600';
-                        checkEl.setAttribute('data-lucide', 'check-circle-2');
-                        checkEl.className = 'module-check w-4 h-4 text-indigo-600 shrink-0';
+                        if (checkEl) {
+                            checkEl.outerHTML = '<i data-lucide="check-circle-2" class="module-check w-4 h-4 text-indigo-600 shrink-0"></i>';
+                        }
                     } else {
                         c.className = 'module-card relative p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 cursor-pointer flex items-center justify-between gap-3 transition-all';
                         iconBox.className = 'module-icon w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-colors';
                         titleEl.className = 'module-title block text-sm font-bold text-slate-800';
                         subEl.className = 'module-sub block text-xs font-medium text-slate-500';
-                        checkEl.setAttribute('data-lucide', 'circle');
-                        checkEl.className = 'module-check w-4 h-4 text-slate-300 shrink-0';
+                        if (checkEl) {
+                            checkEl.outerHTML = '<i data-lucide="circle" class="module-check w-4 h-4 text-slate-300 shrink-0"></i>';
+                        }
                     }
                 });
                 lucide.createIcons();
