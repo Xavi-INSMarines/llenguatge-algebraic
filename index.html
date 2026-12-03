@@ -171,13 +171,13 @@
                                     </div>
                                     <div>
                                         <span class="module-title block text-sm font-bold text-indigo-950">1. Teoria bàsica</span>
-                                        <span class="module-sub block text-xs font-semibold text-indigo-600">Grau, terme independent i construcció · Disponible</span>
+                                        <span class="module-sub block text-xs font-semibold text-indigo-600">Grau, terme independent i construcció</span>
                                     </div>
                                 </div>
                                 <i data-lucide="check-circle-2" class="module-check w-4 h-4 text-indigo-600 shrink-0"></i>
                             </div>
 
-                            <!-- Mòdul 2: Monomis - Suma/Resta (Mateixa icona que el 3) -->
+                            <!-- Mòdul 2: Monomis - Suma/Resta -->
                             <div data-module="2" class="module-card relative p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 cursor-pointer flex items-center justify-between gap-3 transition-all">
                                 <div class="flex items-center gap-3">
                                     <div class="module-icon w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-colors">
@@ -185,13 +185,13 @@
                                     </div>
                                     <div>
                                         <span class="module-title block text-sm font-bold text-slate-800">2. Monomis</span>
-                                        <span class="module-sub block text-xs font-medium text-slate-500">Suma/Resta · Disponible</span>
+                                        <span class="module-sub block text-xs font-medium text-slate-500">Suma/Resta</span>
                                     </div>
                                 </div>
                                 <i data-lucide="circle" class="module-check w-4 h-4 text-slate-300 shrink-0"></i>
                             </div>
 
-                            <!-- Mòdul 3: Monomis - Altres operacions (Mateixa icona que el 2) -->
+                            <!-- Mòdul 3: Monomis - Altres operacions -->
                             <div data-module="3" class="module-card relative p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 cursor-pointer flex items-center justify-between gap-3 transition-all">
                                 <div class="flex items-center gap-3">
                                     <div class="module-icon w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-colors">
@@ -199,13 +199,13 @@
                                     </div>
                                     <div>
                                         <span class="module-title block text-sm font-bold text-slate-800">3. Monomis</span>
-                                        <span class="module-sub block text-xs font-medium text-slate-500">Altres operacions · Disponible</span>
+                                        <span class="module-sub block text-xs font-medium text-slate-500">Altres operacions</span>
                                     </div>
                                 </div>
                                 <i data-lucide="circle" class="module-check w-4 h-4 text-slate-300 shrink-0"></i>
                             </div>
 
-                            <!-- Mòdul 4: Polinomis - Suma/Resta (Mateixa icona que el 5) -->
+                            <!-- Mòdul 4: Polinomis - Suma/Resta -->
                             <div data-module="4" class="module-card relative p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 cursor-pointer flex items-center justify-between gap-3 transition-all">
                                 <div class="flex items-center gap-3">
                                     <div class="module-icon w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-colors">
@@ -213,13 +213,13 @@
                                     </div>
                                     <div>
                                         <span class="module-title block text-sm font-bold text-slate-800">4. Polinomis</span>
-                                        <span class="module-sub block text-xs font-medium text-slate-500">Suma/Resta · Disponible</span>
+                                        <span class="module-sub block text-xs font-medium text-slate-500">Suma/Resta</span>
                                     </div>
                                 </div>
                                 <i data-lucide="circle" class="module-check w-4 h-4 text-slate-300 shrink-0"></i>
                             </div>
 
-                            <!-- Mòdul 5: Polinomis - Multiplicació (Mateixa icona que el 4) -->
+                            <!-- Mòdul 5: Polinomis - Multiplicació -->
                             <div data-module="5" class="module-card relative p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 cursor-pointer flex items-center justify-between gap-3 transition-all">
                                 <div class="flex items-center gap-3">
                                     <div class="module-icon w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-colors">
@@ -227,7 +227,7 @@
                                     </div>
                                     <div>
                                         <span class="module-title block text-sm font-bold text-slate-800">5. Polinomis</span>
-                                        <span class="module-sub block text-xs font-medium text-slate-500">Multiplicació · Disponible</span>
+                                        <span class="module-sub block text-xs font-medium text-slate-500">Multiplicació</span>
                                     </div>
                                 </div>
                                 <i data-lucide="circle" class="module-check w-4 h-4 text-slate-300 shrink-0"></i>
@@ -670,12 +670,40 @@
         // ==========================================
         // 1. CONFIGURACIÓ DE BASE DE DADES (SUPABASE + FIREBASE)
         // ==========================================
-        // Enganxa aquí la URL i la clau pública (anon key) del teu projecte de Supabase:
         const SUPABASE_URL = "https://plgdcuwkhvtsawnudcdp.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_B04U59WESOAlQpyXzeyWMQ_iegeaHwe";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-// ... existing code ... -->
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let teacherRecords = [];
+        let unsubscribeRecords = null;
+        const LOCAL_STORAGE_KEY = 'algebra_student_results_backup';
+
+        function isSupabaseConfigured() {
+            return SUPABASE_URL && SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.length > 20;
+        }
+
+        function getLocalRecords() {
+            try {
+                return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+            } catch {
+                return [];
+            }
+        }
+
+        function saveLocalRecord(record) {
+            try {
+                const list = getLocalRecords();
+                list.unshift(record);
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+            } catch {}
+        }
+
         async function fetchSupabaseResults() {
             if (!isSupabaseConfigured()) return;
             try {
@@ -706,7 +734,61 @@
                 renderTeacherTable();
             }
         }
-// ... existing code ... -->
+
+        async function initFirebase() {
+            if (isSupabaseConfigured()) return;
+            if (!firebaseConfig) return;
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                });
+            } catch (error) {
+                console.warn("Base de dades núvol no inicialitzada:", error);
+            }
+        }
+
+        function listenToStudentResults() {
+            if (isSupabaseConfigured()) {
+                fetchSupabaseResults();
+                return;
+            }
+            if (!db || !currentUser) {
+                teacherRecords = getLocalRecords();
+                renderTeacherTable();
+                return;
+            }
+            if (unsubscribeRecords) unsubscribeRecords();
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'student_results');
+            unsubscribeRecords = onSnapshot(colRef, (snapshot) => {
+                teacherRecords = [];
+                snapshot.forEach((docSnap) => {
+                    teacherRecords.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                teacherRecords.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                renderTeacherTable();
+            }, () => {
+                teacherRecords = getLocalRecords();
+                renderTeacherTable();
+            });
+        }
+
+        async function saveResultToDatabase(recordData) {
+            const statusEl = document.getElementById('cloud-save-status');
+            const payload = { ...recordData, timestamp: Date.now() };
+            saveLocalRecord(payload);
+
+            if (isSupabaseConfigured()) {
+                try {
                     const res = await fetch(`${SUPABASE_URL}/rest/v1/student_results`, {
                         method: 'POST',
                         headers: {
@@ -720,8 +802,2060 @@
                             module_name: payload.moduleName,
                             score: Number(payload.score),
                             total_questions: Number(payload.totalQuestions),
-                            grade: String(payload.grade)
+                            grade: String(payload.grade),
+                            timestamp: payload.timestamp
                         })
                     });
                     if (!res.ok) throw new Error("Error guardant a Supabase");
-// ... existing code ... -->
+                    if (statusEl) {
+                        statusEl.className = "mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full";
+                        statusEl.innerHTML = `<i data-lucide="cloud-check" class="w-3.5 h-3.5"></i><span>Resultat desat al registre docent</span>`;
+                        lucide.createIcons();
+                    }
+                    return;
+                } catch (e) {
+                    console.error("Error enviant a Supabase:", e);
+                }
+            }
+
+            if (db && currentUser) {
+                try {
+                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'student_results');
+                    await addDoc(colRef, payload);
+                    if (statusEl) {
+                        statusEl.className = "mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full";
+                        statusEl.innerHTML = `<i data-lucide="cloud-check" class="w-3.5 h-3.5"></i><span>Resultat desat al registre docent</span>`;
+                        lucide.createIcons();
+                    }
+                    return;
+                } catch (e) {}
+            }
+
+            if (statusEl) {
+                statusEl.className = "mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full";
+                statusEl.innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5"></i><span>Sessió completada i desada localment</span>`;
+                lucide.createIcons();
+            }
+        }
+
+        async function clearAllDatabaseRecords() {
+            localStorage.removeItem(LOCAL_STORAGE_KEY);
+            if (isSupabaseConfigured()) {
+                try {
+                    await fetch(`${SUPABASE_URL}/rest/v1/student_results?id=gt.0`, {
+                        method: 'DELETE',
+                        headers: {
+                            'apikey': SUPABASE_ANON_KEY,
+                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                        }
+                    });
+                    teacherRecords = [];
+                    renderTeacherTable();
+                    return;
+                } catch (e) {
+                    console.error("Error esborrant a Supabase:", e);
+                }
+            }
+            if (db && currentUser) {
+                try {
+                    for (const rec of teacherRecords) {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'student_results', rec.id));
+                    }
+                } catch (e) {}
+            }
+            teacherRecords = [];
+            renderTeacherTable();
+        }
+
+        // ==========================================
+        // 2. ESTAT DE L'APLICACIÓ
+        // ==========================================
+        const state = {
+            studentName: '',
+            selectedModule: 1, // 1, 2, 3, 4 o 5
+            score: 0,
+            attempts: 0,
+            tierHits: { 1: 0, 2: 0, 3: 0 },
+            tierTargets: { 1: 3, 2: 4, 3: 3 },
+            mod4Step: 1, // 1..4 per al Mòdul 4
+            mod5Step: 1, // 1..4 per al Mòdul 5
+            currentExercise: null,
+            rawExpression: '',
+            exponentMode: false,
+            isAnswered: false,
+            history: [],
+            gridDegrees: [],
+            gridCells: [],
+            activeGridCellId: null
+        };
+
+        const els = {
+            screenStart: document.getElementById('screen-start'),
+            screenPractice: document.getElementById('screen-practice'),
+            screenResults: document.getElementById('screen-results'),
+            headerStats: document.getElementById('header-stats'),
+            displayStudentName: document.getElementById('display-student-name'),
+            scoreBadge: document.getElementById('score-badge'),
+            btnOpenTeacher: document.getElementById('btn-open-teacher'),
+            startForm: document.getElementById('start-form'),
+            studentNameInput: document.getElementById('student-name'),
+            nameError: document.getElementById('name-error'),
+            moduleCards: document.querySelectorAll('.module-card'),
+            difficultyBadge: document.getElementById('difficulty-badge'),
+            progressText: document.getElementById('progress-text'),
+            progressBar: document.getElementById('progress-bar'),
+            sublevelPillsGrid: document.getElementById('sublevel-pills-grid'),
+            mod4PillsGrid: document.getElementById('mod4-pills-grid'),
+            mod5PillsGrid: document.getElementById('mod5-pills-grid'),
+            tierPill1: document.getElementById('tier-pill-1'),
+            tierPill2: document.getElementById('tier-pill-2'),
+            tierPill3: document.getElementById('tier-pill-3'),
+            tierLabel1: document.getElementById('tier-label-1'),
+            tierLabel2: document.getElementById('tier-label-2'),
+            tierLabel3: document.getElementById('tier-label-3'),
+            tierCount1: document.getElementById('tier-count-1'),
+            tierCount2: document.getElementById('tier-count-2'),
+            tierCount3: document.getElementById('tier-count-3'),
+            exerciseCard: document.getElementById('exercise-card'),
+            exerciseModuleTitle: document.getElementById('exercise-module-title'),
+            levelHintBadge: document.getElementById('level-hint-badge'),
+            problemInstruction: document.getElementById('problem-instruction'),
+            problemDisplay: document.getElementById('problem-display'),
+            polyGridContainer: document.getElementById('poly-grid-container'),
+            polyGridTable: document.getElementById('poly-grid-table'),
+            gridExponentIndicator: document.getElementById('grid-exponent-indicator'),
+            standardAnswerContainer: document.getElementById('standard-answer-container'),
+            answerDisplayBox: document.getElementById('answer-display-box'),
+            livePreview: document.getElementById('live-preview'),
+            exponentModeIndicator: document.getElementById('exponent-mode-indicator'),
+            btnToggleExp: document.getElementById('btn-toggle-exp'),
+            keyboardAlgebraRow: document.getElementById('keyboard-algebra-row'),
+            keyboardNumericSignRow: document.getElementById('keyboard-numeric-sign-row'),
+            btnCheck: document.getElementById('btn-check'),
+            feedbackBox: document.getElementById('feedback-box'),
+            feedbackIcon: document.getElementById('feedback-icon'),
+            feedbackTitle: document.getElementById('feedback-title'),
+            feedbackMessage: document.getElementById('feedback-message'),
+            correctAnswerDisplay: document.getElementById('correct-answer-display'),
+            solutionText: document.getElementById('solution-text'),
+            btnNext: document.getElementById('btn-next'),
+            btnNextText: document.getElementById('btn-next-text'),
+            resultModuleBadge: document.getElementById('result-module-badge'),
+            resultStudentName: document.getElementById('result-student-name'),
+            resultMotivation: document.getElementById('result-motivation'),
+            finalGrade: document.getElementById('final-grade'),
+            finalHits: document.getElementById('final-hits'),
+            finalTotal: document.getElementById('final-total'),
+            summaryList: document.getElementById('summary-list'),
+            btnRestartSame: document.getElementById('btn-restart-same'),
+            btnRestartText: document.getElementById('btn-restart-text'),
+            btnBackMenu: document.getElementById('btn-back-menu'),
+            modalTeacherLogin: document.getElementById('modal-teacher-login'),
+            btnCloseLogin: document.getElementById('btn-close-login'),
+            teacherLoginForm: document.getElementById('teacher-login-form'),
+            teacherPasswordInput: document.getElementById('teacher-password'),
+            teacherLoginError: document.getElementById('teacher-login-error'),
+            modalTeacherPanel: document.getElementById('modal-teacher-panel'),
+            btnClosePanel: document.getElementById('btn-close-panel'),
+            teacherSearch: document.getElementById('teacher-search'),
+            teacherTotalRecords: document.getElementById('teacher-total-records'),
+            teacherTableBody: document.getElementById('teacher-table-body'),
+            btnClearRecords: document.getElementById('btn-clear-records'),
+            confirmClearBox: document.getElementById('confirm-clear-box'),
+            btnConfirmClearYes: document.getElementById('btn-confirm-clear-yes'),
+            btnConfirmClearNo: document.getElementById('btn-confirm-clear-no')
+        };
+
+        // ==========================================
+        // 3. EINES D'ARITMÈTICA EXACTA (FRACCIONS) I RENDERITZACIÓ
+        // ==========================================
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b !== 0) {
+                let t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+
+        function simplifyFrac(n, d) {
+            if (d === 0) return { n: 0, d: 1 };
+            if (n === 0) return { n: 0, d: 1 };
+            if (d < 0) { n = -n; d = -d; }
+            const g = gcd(n, d);
+            return { n: n / g, d: d / g };
+        }
+
+        function addFrac(f1, f2) {
+            return simplifyFrac(f1.n * f2.d + f2.n * f1.d, f1.d * f2.d);
+        }
+
+        function subFrac(f1, f2) {
+            return simplifyFrac(f1.n * f2.d - f2.n * f1.d, f1.d * f2.d);
+        }
+
+        function mulFrac(f1, f2) {
+            return simplifyFrac(f1.n * f2.n, f1.d * f2.d);
+        }
+
+        function divFrac(f1, f2) {
+            return simplifyFrac(f1.n * f2.d, f1.d * f2.n);
+        }
+
+        function powFrac(f, exp) {
+            return simplifyFrac(Math.pow(f.n, exp), Math.pow(f.d, exp));
+        }
+
+        function fracEquals(f1, f2) {
+            const s1 = simplifyFrac(f1.n, f1.d);
+            const s2 = simplifyFrac(f2.n, f2.d);
+            return s1.n === s2.n && s1.d === s2.d;
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randNonZero(min, max) {
+            let v = 0;
+            while (v === 0) v = randInt(min, max);
+            return v;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        const SUPERSCRIPTS = {
+            '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+            '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹'
+        };
+
+        function toSup(num) {
+            if (num === 1) return '';
+            return String(num).split('').map(d => SUPERSCRIPTS[d] || d).join('');
+        }
+
+        function renderVarsHTML(varsObj) {
+            const keys = Object.keys(varsObj).filter(k => varsObj[k] > 0).sort();
+            return keys.map(v => `${v}${toSup(varsObj[v])}`).join('');
+        }
+
+        function renderVarsText(varsObj) {
+            const keys = Object.keys(varsObj).filter(k => varsObj[k] > 0).sort();
+            return keys.map(v => varsObj[v] === 1 ? v : `${v}^${varsObj[v]}`).join('');
+        }
+
+        function renderMonomialHTML(coef, varsObj, isFirst = true) {
+            const c = simplifyFrac(coef.n, coef.d);
+            if (c.n === 0) return isFirst ? '0' : '';
+
+            const varsHtml = renderVarsHTML(varsObj);
+            const isNeg = c.n < 0;
+            const absN = Math.abs(c.n);
+            const signStr = isFirst ? (isNeg ? '−' : '') : (isNeg ? ' − ' : ' + ');
+
+            if (c.d === 1) {
+                if (absN === 1 && varsHtml !== '') {
+                    return `${signStr}${varsHtml}`;
+                }
+                return `${signStr}${absN}${varsHtml}`;
+            } else {
+                const fracHtml = `<span class="frac-box"><span class="frac-num">${absN}</span><span class="frac-den">${c.d}</span></span>`;
+                return `${signStr}${fracHtml}${varsHtml}`;
+            }
+        }
+
+        function renderMonomialText(coef, varsObj, isFirst = true) {
+            const c = simplifyFrac(coef.n, coef.d);
+            if (c.n === 0) return isFirst ? '0' : '';
+
+            const varsTxt = renderVarsText(varsObj);
+            const isNeg = c.n < 0;
+            const absN = Math.abs(c.n);
+            const signStr = isFirst ? (isNeg ? '-' : '') : (isNeg ? ' - ' : ' + ');
+
+            if (c.d === 1) {
+                if (absN === 1 && varsTxt !== '') {
+                    return `${signStr}${varsTxt}`;
+                }
+                return `${signStr}${absN}${varsTxt}`;
+            } else {
+                return `${signStr}${absN}/${c.d}${varsTxt}`;
+            }
+        }
+
+        function renderPolyMapHTML(termsMap) {
+            const keys = Object.keys(termsMap).filter(k => termsMap[k].coef.n !== 0);
+            if (keys.length === 0) return '0';
+            keys.sort((a, b) => {
+                const degA = Object.values(termsMap[a].vars).reduce((s, x) => s + x, 0);
+                const degB = Object.values(termsMap[b].vars).reduce((s, x) => s + x, 0);
+                if (degB !== degA) return degB - degA;
+                return a.localeCompare(b);
+            });
+            return keys.map((k, i) => renderMonomialHTML(termsMap[k].coef, termsMap[k].vars, i === 0)).join('');
+        }
+
+        function renderPolyMapText(termsMap) {
+            const keys = Object.keys(termsMap).filter(k => termsMap[k].coef.n !== 0);
+            if (keys.length === 0) return '0';
+            keys.sort((a, b) => {
+                const degA = Object.values(termsMap[a].vars).reduce((s, x) => s + x, 0);
+                const degB = Object.values(termsMap[b].vars).reduce((s, x) => s + x, 0);
+                if (degB !== degA) return degB - degA;
+                return a.localeCompare(b);
+            });
+            return keys.map((k, i) => renderMonomialText(termsMap[k].coef, termsMap[k].vars, i === 0)).join('');
+        }
+
+        function formatRawToRichHTML(raw) {
+            if (!raw) return '';
+            let html = raw
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            html = html.replace(/([a-zA-Z0-9\)\]])\^([0-9]+)/g, '$1<sup>$2</sup>');
+            html = html.replace(/([a-zA-Z0-9\)\]])\^$/g, '$1<sup class="text-indigo-500 animate-pulse">□</sup>');
+            html = html.replace(/([0-9]+|[a-zA-Z](?:<sup>[0-9]+<\/sup>)?)\/([0-9]+)/g,
+                '<span class="frac-box"><span class="frac-num">$1</span><span class="frac-den">$2</span></span>');
+            html = html.replace(/([0-9]+|[a-zA-Z](?:<sup>[0-9]+<\/sup>)?)\/$/g,
+                '<span class="frac-box"><span class="frac-num">$1</span><span class="frac-den text-indigo-400">?</span></span>');
+            html = html.replace(/ - /g, ' − ');
+            html = html.replace(/^-/, '−');
+            return html;
+        }
+
+        // ==========================================
+        // 4. ANALITZADOR ALGEBRAIC EXACT (PARSER)
+        // ==========================================
+        function getCanonicalVarKey(varsObj) {
+            const clean = {};
+            Object.keys(varsObj).sort().forEach(k => {
+                if (varsObj[k] > 0) clean[k] = varsObj[k];
+            });
+            return JSON.stringify(clean);
+        }
+
+        function parseAlgebraicExpression(rawStr) {
+            if (!rawStr || !rawStr.trim()) return { error: 'Expressió buida' };
+
+            let s = rawStr
+                .replace(/−/g, '-')
+                .replace(/\s+/g, '')
+                .replace(/\*\*/g, '^')
+                .replace(/·/g, '')
+                .replace(/\*/g, '')
+                .toLowerCase();
+
+            if (s.endsWith('^') || s.endsWith('/') || s.endsWith('+') || s.endsWith('-')) {
+                return { error: 'Expressió incompleta' };
+            }
+
+            if (s[0] !== '+' && s[0] !== '-') s = '+' + s;
+
+            const termStrings = [];
+            let current = s[0];
+            for (let i = 1; i < s.length; i++) {
+                if (s[i] === '+' || s[i] === '-') {
+                    termStrings.push(current);
+                    current = s[i];
+                } else {
+                    current += s[i];
+                }
+            }
+            termStrings.push(current);
+
+            const termsMap = {};
+
+            for (const tStr of termStrings) {
+                if (tStr === '+' || tStr === '-') return { error: 'Signe sense terme' };
+
+                let idx = 0;
+                let sign = 1;
+                if (tStr[idx] === '+') { sign = 1; idx++; }
+                else if (tStr[idx] === '-') { sign = -1; idx++; }
+
+                const rest = tStr.slice(idx);
+                if (!rest) return { error: 'Terme buit' };
+
+                let coef = { n: sign, d: 1 };
+                let varPart = rest;
+
+                const fracMatch = rest.match(/^(\d+)\/(\d+)(.*)$/);
+                const fracVarNumMatch = rest.match(/^(\d*)([xyz](?:\^\d+)?(?:[xyz](?:\^\d+)?)*)\/(\d+)$/);
+                const intMatch = rest.match(/^(\d+)(.*)$/);
+
+                if (fracMatch) {
+                    const num = parseInt(fracMatch[1], 10);
+                    const den = parseInt(fracMatch[2], 10);
+                    if (den === 0) return { error: 'Divisió per zero' };
+                    coef = simplifyFrac(sign * num, den);
+                    varPart = fracMatch[3];
+                } else if (fracVarNumMatch) {
+                    const num = fracVarNumMatch[1] ? parseInt(fracVarNumMatch[1], 10) : 1;
+                    const den = parseInt(fracVarNumMatch[3], 10);
+                    if (den === 0) return { error: 'Divisió per zero' };
+                    coef = simplifyFrac(sign * num, den);
+                    varPart = fracVarNumMatch[2];
+                } else if (intMatch) {
+                    const num = parseInt(intMatch[1], 10);
+                    coef = { n: sign * num, d: 1 };
+                    varPart = intMatch[2];
+                }
+
+                const vars = {};
+                let vIdx = 0;
+                while (vIdx < varPart.length) {
+                    const ch = varPart[vIdx];
+                    if (ch !== 'x' && ch !== 'y' && ch !== 'z') {
+                        return { error: `Caràcter no vàlid: ${ch}` };
+                    }
+                    vIdx++;
+                    let exp = 1;
+                    if (varPart[vIdx] === '^') {
+                        vIdx++;
+                        let expStr = '';
+                        while (vIdx < varPart.length && /\d/.test(varPart[vIdx])) {
+                            expStr += varPart[vIdx];
+                            vIdx++;
+                        }
+                        if (!expStr) return { error: 'Exponent incomplet' };
+                        exp = parseInt(expStr, 10);
+                    }
+                    vars[ch] = (vars[ch] || 0) + exp;
+                }
+
+                const key = getCanonicalVarKey(vars);
+                if (!termsMap[key]) {
+                    termsMap[key] = { coef: { n: 0, d: 1 }, vars };
+                }
+                termsMap[key].coef = addFrac(termsMap[key].coef, coef);
+            }
+
+            Object.keys(termsMap).forEach(k => {
+                if (termsMap[k].coef.n === 0) delete termsMap[k];
+            });
+
+            return { termsMap };
+        }
+
+        function areExpressionsEqual(userTermsMap, targetTermsMap) {
+            const uKeys = Object.keys(userTermsMap).filter(k => userTermsMap[k].coef.n !== 0);
+            const tKeys = Object.keys(targetTermsMap).filter(k => targetTermsMap[k].coef.n !== 0);
+
+            if (uKeys.length !== tKeys.length) return false;
+            for (const k of tKeys) {
+                if (!userTermsMap[k]) return false;
+                if (!fracEquals(userTermsMap[k].coef, targetTermsMap[k].coef)) return false;
+            }
+            return true;
+        }
+
+        function getActiveTier() {
+            if (state.tierHits[1] < state.tierTargets[1]) return 1;
+            if (state.tierHits[2] < state.tierTargets[2]) return 2;
+            return 3;
+        }
+
+        // ==========================================
+        // 5. GENERADORS D'EXERCICIS DELS 5 MÒDULS
+        // ==========================================
+        function buildPolyFromRandomTerms(numTerms, maxDeg, allowFrac = false) {
+            const degs = [];
+            while (degs.length < numTerms) {
+                const d = randInt(0, maxDeg);
+                if (!degs.includes(d)) degs.push(d);
+            }
+            const terms = [];
+            degs.forEach(d => {
+                let c;
+                if (allowFrac && Math.random() < 0.45) {
+                    const den = pickRandom([2, 3, 4, 5]);
+                    let num = randNonZero(-5, 5);
+                    if (num % den === 0) num += 1;
+                    c = simplifyFrac(num, den);
+                } else {
+                    c = { n: randNonZero(-6, 6), d: 1 };
+                }
+                const vars = d > 0 ? { x: d } : {};
+                terms.push({ coef: c, vars, deg: d });
+            });
+            return terms;
+        }
+
+        // --- MÒDUL 1: Teoria bàsica ---
+        function generateModule1Exercise(tier) {
+            if (tier === 1) {
+                const numTerms = randInt(3, 4);
+                const maxDeg = randInt(3, 6);
+                const terms = buildPolyFromRandomTerms(numTerms, maxDeg, Math.random() < 0.3);
+                const trueDeg = Math.max(...terms.map(t => t.deg));
+
+                const targetMap = {};
+                if (trueDeg !== 0) {
+                    targetMap[getCanonicalVarKey({})] = { coef: { n: trueDeg, d: 1 }, vars: {} };
+                }
+
+                return {
+                    tier: 1,
+                    inputMode: 'numeric',
+                    moduleTitle: 'Teoria bàsica: Grau d’un polinomi',
+                    hint: 'Bloc 1 · Grau del polinomi',
+                    instruction: 'Indica el grau del següent polinomi:',
+                    problemHTML: terms.map((t, i) => renderMonomialHTML(t.coef, t.vars, i === 0)).join(''),
+                    problemText: terms.map((t, i) => renderMonomialText(t.coef, t.vars, i === 0)).join(''),
+                    targetTermsMap: targetMap,
+                    solutionHTML: String(trueDeg),
+                    solutionText: String(trueDeg),
+                    explanation: `El grau d'un polinomi és el més gran dels graus dels seus termes. En aquest cas, el terme de grau més alt té exponent ${trueDeg}.`
+                };
+            } else if (tier === 2) {
+                const numTerms = randInt(3, 4);
+                const hasConst = Math.random() < 0.7;
+                const terms = [];
+                const usedDegs = [];
+                if (hasConst) {
+                    usedDegs.push(0);
+                    terms.push({ coef: { n: randNonZero(-9, 9), d: 1 }, vars: {}, deg: 0 });
+                }
+                while (terms.length < numTerms) {
+                    const d = randInt(1, 5);
+                    if (!usedDegs.includes(d)) {
+                        usedDegs.push(d);
+                        terms.push({ coef: { n: randNonZero(-7, 7), d: 1 }, vars: { x: d }, deg: d });
+                    }
+                }
+                terms.sort(() => Math.random() - 0.5);
+                const constTerm = terms.find(t => t.deg === 0);
+                const constVal = constTerm ? constTerm.coef.n : 0;
+
+                const targetMap = {};
+                if (constVal !== 0) {
+                    targetMap[getCanonicalVarKey({})] = { coef: { n: constVal, d: 1 }, vars: {} };
+                }
+
+                return {
+                    tier: 2,
+                    inputMode: 'numeric',
+                    moduleTitle: 'Teoria bàsica: Terme independent',
+                    hint: 'Bloc 2 · Terme independent',
+                    instruction: 'Indica el terme independent d’aquest polinomi (escriu 0 si no en té):',
+                    problemHTML: terms.map((t, i) => renderMonomialHTML(t.coef, t.vars, i === 0)).join(''),
+                    problemText: terms.map((t, i) => renderMonomialText(t.coef, t.vars, i === 0)).join(''),
+                    targetTermsMap: targetMap,
+                    solutionHTML: constVal < 0 ? `−${Math.abs(constVal)}` : String(constVal),
+                    solutionText: String(constVal),
+                    explanation: constVal === 0
+                        ? `Tots els termes d'aquest polinomi porten la part literal x, per tant el terme independent és 0.`
+                        : `El terme independent és el número que no va multiplicat per cap variable (grau 0), amb el seu signe: ${constVal}.`
+                };
+            } else {
+                const subType = randInt(1, 2);
+                const targetMap = {};
+                let problemDesc = '';
+                let explanation = '';
+
+                if (subType === 1) {
+                    const deg = randInt(3, 5);
+                    const cLead = randNonZero(-6, 6);
+                    const cConst = randNonZero(-8, 8);
+                    const cMid = randNonZero(-5, 5);
+                    const dMid = randInt(1, deg - 1);
+
+                    const t1 = { coef: { n: cLead, d: 1 }, vars: { x: deg } };
+                    const t2 = { coef: { n: cMid, d: 1 }, vars: { x: dMid } };
+                    const t3 = { coef: { n: cConst, d: 1 }, vars: {} };
+
+                    [t1, t2, t3].forEach(t => {
+                        targetMap[getCanonicalVarKey(t.vars)] = t;
+                    });
+
+                    problemDesc = `Escriu un polinomi en <span class="text-indigo-300 font-bold">x</span> de grau <span class="text-amber-300 font-bold">${deg}</span>, amb coeficient principal <span class="text-emerald-300 font-bold">${cLead}</span>, terme de grau ${dMid} amb coeficient <span class="text-emerald-300 font-bold">${cMid}</span> i terme independent <span class="text-rose-300 font-bold">${cConst}</span>.`;
+                    explanation = `Ajuntant cada terme amb el seu coeficient i exponent obtenim: ${renderPolyMapText(targetMap)}.`;
+                } else {
+                    const c3 = randNonZero(-4, 4);
+                    const c2 = randNonZero(-5, 5);
+                    const c0 = randNonZero(-7, 7);
+
+                    const t1 = { coef: { n: c3, d: 1 }, vars: { x: 3 } };
+                    const t2 = { coef: { n: c2, d: 1 }, vars: { x: 2 } };
+                    const t3 = { coef: { n: c0, d: 1 }, vars: {} };
+
+                    [t1, t2, t3].forEach(t => {
+                        targetMap[getCanonicalVarKey(t.vars)] = t;
+                    });
+
+                    problemDesc = `Construeix un polinomi en <span class="text-indigo-300 font-bold">x</span> de grau <span class="text-amber-300 font-bold">3</span> sense terme de grau 1, amb coeficient de x³ igual a <span class="text-emerald-300 font-bold">${c3}</span>, coeficient de x² igual a <span class="text-emerald-300 font-bold">${c2}</span> i terme independent <span class="text-rose-300 font-bold">${c0}</span>.`;
+                    explanation = `Com que no té terme de grau 1 (coeficient 0), el polinomi és: ${renderPolyMapText(targetMap)}.`;
+                }
+
+                return {
+                    tier: 3,
+                    inputMode: 'algebra',
+                    moduleTitle: 'Teoria bàsica: Construcció de polinomis',
+                    hint: 'Bloc 3 · Construcció algebraica',
+                    instruction: 'Escriu l’expressió algebraica demanada:',
+                    problemHTML: `<span class="text-base sm:text-xl font-sans font-semibold leading-snug block">${problemDesc}</span>`,
+                    problemText: problemDesc.replace(/<[^>]+>/g, ''),
+                    targetTermsMap: targetMap,
+                    solutionHTML: renderPolyMapHTML(targetMap),
+                    solutionText: renderPolyMapText(targetMap),
+                    explanation
+                };
+            }
+        }
+
+        // --- MÒDUL 2: Monomis (Suma/Resta) ---
+        function generateModule2Exercise(tier) {
+            if (tier === 1) {
+                const v = pickRandom(['x', 'y']);
+                const exp = randInt(1, 3);
+                const vars = { [v]: exp };
+                const c1 = randNonZero(-6, 8);
+                const c2 = randNonZero(-6, 8);
+                const sum = c1 + c2;
+
+                const targetMap = {};
+                if (sum !== 0) targetMap[getCanonicalVarKey(vars)] = { coef: { n: sum, d: 1 }, vars };
+
+                return {
+                    tier: 1,
+                    inputMode: 'algebra',
+                    moduleTitle: 'Monomis: Suma i resta bàsica',
+                    hint: 'Fàcil · 1 variable',
+                    instruction: 'Redueix els termes semblants:',
+                    problemHTML: `${renderMonomialHTML({ n: c1, d: 1 }, vars, true)}${renderMonomialHTML({ n: c2, d: 1 }, vars, false)}`,
+                    problemText: `${renderMonomialText({ n: c1, d: 1 }, vars, true)}${renderMonomialText({ n: c2, d: 1 }, vars, false)}`,
+                    targetTermsMap: targetMap,
+                    solutionHTML: renderPolyMapHTML(targetMap),
+                    solutionText: renderPolyMapText(targetMap),
+                    explanation: `Com que tenen exactament la mateixa part literal (${v}${toSup(exp)}), sumem els coeficients: (${c1}) + (${c2}) = ${sum}.`
+                };
+            } else if (tier === 2) {
+                const v1 = pickRandom(['x', 'y']);
+                const v2 = v1 === 'x' ? 'y' : 'z';
+                const exp1 = randInt(1, 3);
+                const exp2 = randInt(1, 2);
+                const varsA = { [v1]: exp1 };
+                const varsB = { [v2]: exp2 };
+
+                const a1 = randNonZero(-6, 7);
+                const a2 = randNonZero(-6, 7);
+                const b1 = randNonZero(-5, 6);
+                const b2 = randNonZero(-5, 6);
+
+                const terms = [
+                    { coef: { n: a1, d: 1 }, vars: varsA },
+                    { coef: { n: b1, d: 1 }, vars: varsB },
+                    { coef: { n: a2, d: 1 }, vars: varsA },
+                    { coef: { n: b2, d: 1 }, vars: varsB }
+                ].sort(() => Math.random() - 0.5);
+
+                const targetMap = {};
+                const sumA = a1 + a2;
+                const sumB = b1 + b2;
+                if (sumA !== 0) targetMap[getCanonicalVarKey(varsA)] = { coef: { n: sumA, d: 1 }, vars: varsA };
+                if (sumB !== 0) targetMap[getCanonicalVarKey(varsB)] = { coef: { n: sumB, d: 1 }, vars: varsB };
+
+                return {
+                    tier: 2,
+                    inputMode: 'algebra',
+                    moduleTitle: 'Monomis: Agrupació de termes semblants',
+                    hint: 'Mitjà · 2 parts literals',
+                    instruction: 'Agrupa i redueix els monomis semblants:',
+                    problemHTML: terms.map((t, i) => renderMonomialHTML(t.coef, t.vars, i === 0)).join(''),
+                    problemText: terms.map((t, i) => renderMonomialText(t.coef, t.vars, i === 0)).join(''),
+                    targetTermsMap: targetMap,
+                    solutionHTML: renderPolyMapHTML(targetMap),
+                    solutionText: renderPolyMapText(targetMap),
+                    explanation: `Agrupem per separat els termes amb ${renderVarsText(varsA)} i els termes amb ${renderVarsText(varsB)}.`
+                };
+            } else {
+                const useFrac = Math.random() < 0.65;
+                if (useFrac) {
+                    const vars = Math.random() < 0.5 ? { x: 2 } : { x: 1, y: 1 };
+                    const d1 = pickRandom([2, 3, 4]);
+                    const d2 = pickRandom([2, 3, 6]);
+                    const f1 = simplifyFrac(randNonZero(-5, 5), d1);
+                    const f2 = simplifyFrac(randNonZero(-5, 5), d2);
+                    const sum = addFrac(f1, f2);
+
+                    const targetMap = {};
+                    if (sum.n !== 0) targetMap[getCanonicalVarKey(vars)] = { coef: sum, vars };
+
+                    return {
+                        tier: 3,
+                        inputMode: 'algebra',
+                        moduleTitle: 'Monomis: Suma i resta amb fraccions',
+                        hint: 'Difícil · Coeficients fraccionaris',
+                        instruction: 'Calcula i simplifica el resultat:',
+                        problemHTML: `${renderMonomialHTML(f1, vars, true)}${renderMonomialHTML(f2, vars, false)}`,
+                        problemText: `${renderMonomialText(f1, vars, true)}${renderMonomialText(f2, vars, false)}`,
+                        targetTermsMap: targetMap,
+                        solutionHTML: renderPolyMapHTML(targetMap),
+                        solutionText: renderPolyMapText(targetMap),
+                        explanation: `Fem comú denominador dels coeficients (${f1.n}/${f1.d} + ${f2.n}/${f2.d} = ${sum.n}/${sum.d}) i mantenim la part literal ${renderVarsText(vars)}.`
+                    };
+                } else {
+                    const varsA = { x: 2, y: 1 };
+                    const varsB = { x: 1, y: 2 };
+                    const a1 = randNonZero(-6, 7);
+                    const a2 = randNonZero(-6, 7);
+                    const b1 = randNonZero(-6, 7);
+                    const b2 = randNonZero(-6, 7);
+
+                    const terms = [
+                        { coef: { n: a1, d: 1 }, vars: varsA },
+                        { coef: { n: b1, d: 1 }, vars: varsB },
+                        { coef: { n: a2, d: 1 }, vars: varsA },
+                        { coef: { n: b2, d: 1 }, vars: varsB }
+                    ].sort(() => Math.random() - 0.5);
+
+                    const targetMap = {};
+                    if (a1 + a2 !== 0) targetMap[getCanonicalVarKey(varsA)] = { coef: { n: a1 + a2, d: 1 }, vars: varsA };
+                    if (b1 + b2 !== 0) targetMap[getCanonicalVarKey(varsB)] = { coef: { n: b1 + b2, d: 1 }, vars: varsB };
+
+                    return {
+                        tier: 3,
+                        inputMode: 'algebra',
+                        moduleTitle: 'Monomis: Parts literals similars',
+                        hint: 'Difícil · Atenció als exponents',
+                        instruction: 'Redueix només els termes que siguin semblants:',
+                        problemHTML: terms.map((t, i) => renderMonomialHTML(t.coef, t.vars, i === 0)).join(''),
+                        problemText: terms.map((t, i) => renderMonomialText(t.coef, t.vars, i === 0)).join(''),
+                        targetTermsMap: targetMap,
+                        solutionHTML: renderPolyMapHTML(targetMap),
+                        solutionText: renderPolyMapText(targetMap),
+                        explanation: `x²y i xy² NO són termes semblants perquè els exponents de les variables no coincideixen.`
+                    };
+                }
+            }
+        }
+
+        // --- MÒDUL 3: Monomis (Altres operacions: Multiplicació, Divisió i Potència) ---
+        function generateModule3Exercise(tier) {
+            if (tier === 1) {
+                const useTwoVars = Math.random() < 0.5;
+                const vars1 = useTwoVars ? { x: randInt(1, 3), y: randInt(1, 2) } : { x: randInt(1, 4) };
+                const vars2 = useTwoVars ? { x: randInt(1, 3), y: randInt(1, 2) } : { x: randInt(1, 4) };
+                const c1 = randNonZero(-5, 6);
+                const c2 = randNonZero(-5, 6);
+
+                const resCoef = { n: c1 * c2, d: 1 };
+                const resVars = { ...vars1 };
+                Object.keys(vars2).forEach(k => resVars[k] = (resVars[k] || 0) + vars2[k]);
+
+                const targetMap = {};
+                targetMap[getCanonicalVarKey(resVars)] = { coef: resCoef, vars: resVars };
+
+                const p1 = c1 < 0 ? `(${renderMonomialHTML({ n: c1, d: 1 }, vars1, true)})` : renderMonomialHTML({ n: c1, d: 1 }, vars1, true);
+                const p2 = c2 < 0 ? `(${renderMonomialHTML({ n: c2, d: 1 }, vars2, true)})` : renderMonomialHTML({ n: c2, d: 1 }, vars2, true);
+
+                return {
+                    tier: 1,
+                    inputMode: 'algebra',
+                    moduleTitle: 'Monomis: Multiplicació',
+                    hint: 'Bloc 1 · Producte de monomis',
+                    instruction: 'Multiplica els monomis següents:',
+                    problemHTML: `${p1} · ${p2}`,
+                    problemText: `(${renderMonomialText({ n: c1, d: 1 }, vars1, true)}) · (${renderMonomialText({ n: c2, d: 1 }, vars2, true)})`,
+                    targetTermsMap: targetMap,
+                    solutionHTML: renderPolyMapHTML(targetMap),
+                    solutionText: renderPolyMapText(targetMap),
+                    explanation: `Multipliquem els coeficients (${c1} · ${c2} = ${c1 * c2}) i sumem els exponents de les mateixes lletres.`
+                };
+            } else if (tier === 2) {
+                const useFractionQuotient = Math.random() < 0.4;
+                const exp2X = randInt(1, 3);
+                const exp1X = exp2X + randInt(1, 3);
+                const useY = Math.random() < 0.5;
+                const exp2Y = useY ? randInt(1, 2) : 0;
+                const exp1Y = useY ? exp2Y + randInt(0, 2) : 0;
+
+                const vars1 = { x: exp1X };
+                const vars2 = { x: exp2X };
+                if (exp1Y > 0) vars1.y = exp1Y;
+                if (exp2Y > 0) vars2.y = exp2Y;
+
+                let c1, c2;
+                if (useFractionQuotient) {
+                    c2 = pickRandom([2, 3, 4, -2, -3]);
+                    c1 = randNonZero(-7, 7);
+                    if (c1 % c2 === 0) c1 += 1;
+                } else {
+                    c2 = randNonZero(-5, 5);
+                    c1 = c2 * randNonZero(-5, 5);
+                }
+
+                const resCoef = simplifyFrac(c1, c2);
+                const resVars = {};
+                if (exp1X - exp2X > 0) resVars.x = exp1X - exp2X;
+                if (exp1Y - exp2Y > 0) resVars.y = exp1Y - exp2Y;
+
+                const targetMap = {};
+                targetMap[getCanonicalVarKey(resVars)] = { coef: resCoef, vars: resVars };
+
+                const numHtml = renderMonomialHTML({ n: c1, d: 1 }, vars1, true);
+                const denHtml = renderMonomialHTML({ n: c2, d: 1 }, vars2, true);
+
+                return {
+                    tier: 2,
+                    inputMode: 'algebra',
+                    moduleTitle: 'Monomis: Divisió',
+                    hint: 'Bloc 2 · Quocient de monomis',
+                    instruction: 'Divideix i simplifica els monomis:',
+                    problemHTML: `<span class="frac-box text-2xl sm:text-3xl"><span class="frac-num">${numHtml}</span><span class="frac-den">${denHtml}</span></span>`,
+                    problemText: `(${renderMonomialText({ n: c1, d: 1 }, vars1, true)}) / (${renderMonomialText({ n: c2, d: 1 }, vars2, true)})`,
+                    targetTermsMap: targetMap,
+                    solutionHTML: renderPolyMapHTML(targetMap),
+                    solutionText: renderPolyMapText(targetMap),
+                    explanation: `Dividim o simplifiquem els coeficients (${c1}/${c2}) i restem els exponents de cada variable.`
+                };
+            } else {
+                const isPower = Math.random() < 0.65;
+                if (isPower) {
+                    const exp = randInt(2, 3);
+                    const c = randNonZero(-4, 4);
+                    const vx = randInt(1, 3);
+                    const vy = Math.random() < 0.5 ? randInt(1, 2) : 0;
+                    const vars = { x: vx };
+                    if (vy > 0) vars.y = vy;
+
+                    const resCoef = { n: Math.pow(c, exp), d: 1 };
+                    const resVars = { x: vx * exp };
+                    if (vy > 0) resVars.y = vy * exp;
+
+                    const targetMap = {};
+                    targetMap[getCanonicalVarKey(resVars)] = { coef: resCoef, vars: resVars };
+
+                    return {
+                        tier: 3,
+                        inputMode: 'algebra',
+                        moduleTitle: 'Monomis: Potència d’un monomi',
+                        hint: 'Bloc 3 · Potències i combinades',
+                        instruction: 'Calcula la potència del monomi:',
+                        problemHTML: `(${renderMonomialHTML({ n: c, d: 1 }, vars, true)})<sup>${exp}</sup>`,
+                        problemText: `(${renderMonomialText({ n: c, d: 1 }, vars, true)})^${exp}`,
+                        targetTermsMap: targetMap,
+                        solutionHTML: renderPolyMapHTML(targetMap),
+                        solutionText: renderPolyMapText(targetMap),
+                        explanation: `Elevem el coeficient (${c}) a ${exp} (= ${Math.pow(c, exp)}) i multipliquem cada exponent per ${exp}.`
+                    };
+                } else {
+                    const d1 = pickRandom([2, 3]);
+                    const d2 = pickRandom([2, 5]);
+                    const f1 = simplifyFrac(randNonZero(-4, 4), d1);
+                    const f2 = simplifyFrac(randNonZero(-4, 4), d2);
+                    const v1 = { x: randInt(1, 2), y: 1 };
+                    const v2 = { x: randInt(1, 2) };
+
+                    const resCoef = mulFrac(f1, f2);
+                    const resVars = { x: v1.x + v2.x, y: 1 };
+                    const targetMap = {};
+                    targetMap[getCanonicalVarKey(resVars)] = { coef: resCoef, vars: resVars };
+
+                    return {
+                        tier: 3,
+                        inputMode: 'algebra',
+                        moduleTitle: 'Monomis: Producte amb fraccions',
+                        hint: 'Bloc 3 · Producte fraccionari',
+                        instruction: 'Multiplica i simplifica el resultat:',
+                        problemHTML: `(${renderMonomialHTML(f1, v1, true)}) · (${renderMonomialHTML(f2, v2, true)})`,
+                        problemText: `(${renderMonomialText(f1, v1, true)}) · (${renderMonomialText(f2, v2, true)})`,
+                        targetTermsMap: targetMap,
+                        solutionHTML: renderPolyMapHTML(targetMap),
+                        solutionText: renderPolyMapText(targetMap),
+                        explanation: `Multipliquem numeradors entre si, denominadors entre si, simplifiquem la fracció i sumem exponents.`
+                    };
+                }
+            }
+        }
+
+        // --- MÒDUL 4: Polinomis Suma/Resta (4 passos amb graella interactiva) ---
+        function generatePolyCoeffMap(maxDeg, allowFractions = false, minNonZero = 2) {
+            const map = {};
+            for (let d = 0; d <= maxDeg; d++) map[d] = { n: 0, d: 1 };
+
+            const activeDegs = [];
+            while (activeDegs.length < minNonZero) {
+                const d = randInt(0, maxDeg);
+                if (!activeDegs.includes(d)) activeDegs.push(d);
+            }
+            for (let d = 0; d <= maxDeg; d++) {
+                if (activeDegs.includes(d) || Math.random() < 0.6) {
+                    if (allowFractions && Math.random() < 0.55) {
+                        const den = pickRandom([2, 3, 4, 5]);
+                        let num = randNonZero(-4, 4);
+                        if (num % den === 0) num += 1;
+                        map[d] = simplifyFrac(num, den);
+                    } else {
+                        map[d] = { n: randNonZero(-6, 6), d: 1 };
+                    }
+                }
+            }
+            return map;
+        }
+
+        function coeffMapToPolyHTML(cMap, maxDeg) {
+            const items = [];
+            for (let d = maxDeg; d >= 0; d--) {
+                if (cMap[d] && cMap[d].n !== 0) {
+                    items.push({ coef: cMap[d], vars: d > 0 ? { x: d } : {} });
+                }
+            }
+            if (items.length === 0) return '0';
+            return items.map((it, idx) => renderMonomialHTML(it.coef, it.vars, idx === 0)).join('');
+        }
+
+        function coeffMapToPolyText(cMap, maxDeg) {
+            const items = [];
+            for (let d = maxDeg; d >= 0; d--) {
+                if (cMap[d] && cMap[d].n !== 0) {
+                    items.push({ coef: cMap[d], vars: d > 0 ? { x: d } : {} });
+                }
+            }
+            if (items.length === 0) return '0';
+            return items.map((it, idx) => renderMonomialText(it.coef, it.vars, idx === 0)).join('');
+        }
+
+        function coeffMapToTargetTermsMap(cMap, maxDeg) {
+            const tMap = {};
+            for (let d = maxDeg; d >= 0; d--) {
+                if (cMap[d] && cMap[d].n !== 0) {
+                    const vars = d > 0 ? { x: d } : {};
+                    tMap[getCanonicalVarKey(vars)] = { coef: cMap[d], vars };
+                }
+            }
+            return tMap;
+        }
+
+        function generateModule4Exercise(step) {
+            const maxDeg = randInt(2, 3);
+            const degrees = [];
+            for (let d = maxDeg; d >= 0; d--) degrees.push(d);
+
+            if (step === 1) {
+                const P = generatePolyCoeffMap(maxDeg, false, 2);
+                const Q = generatePolyCoeffMap(maxDeg, false, 2);
+                const R = {};
+                degrees.forEach(d => { R[d] = addFrac(P[d], Q[d]); });
+
+                const pHTML = coeffMapToPolyHTML(P, maxDeg);
+                const qHTML = coeffMapToPolyHTML(Q, maxDeg);
+
+                return {
+                    step: 1,
+                    isGridExercise: true,
+                    degrees,
+                    polyLabels: ['P(x)', 'Q(x)'],
+                    expectedRows: [P, Q],
+                    expectedResultRow: R,
+                    opSymbol: '+',
+                    moduleTitle: 'Polinomis: Suma amb graella',
+                    hint: 'Pas 1 de 4 · Suma de 2 polinomis',
+                    instruction: 'Col·loca cada polinomi a la seva fila segons el grau i calcula P(x) + Q(x):',
+                    problemHTML: `P(x) = ${pHTML}<br>Q(x) = ${qHTML}`,
+                    problemText: `P(x) = ${coeffMapToPolyText(P, maxDeg)} ; Q(x) = ${coeffMapToPolyText(Q, maxDeg)}`,
+                    targetTermsMap: coeffMapToTargetTermsMap(R, maxDeg),
+                    solutionHTML: coeffMapToPolyHTML(R, maxDeg),
+                    solutionText: coeffMapToPolyText(R, maxDeg),
+                    explanation: `Ordenant cada monomi a la columna del seu grau i sumant per columnes obtenim: ${coeffMapToPolyText(R, maxDeg)}.`
+                };
+            } else if (step === 2) {
+                const P = generatePolyCoeffMap(maxDeg, false, 2);
+                const Q = generatePolyCoeffMap(maxDeg, false, 2);
+                const R = {};
+                degrees.forEach(d => { R[d] = subFrac(P[d], Q[d]); });
+
+                const pHTML = coeffMapToPolyHTML(P, maxDeg);
+                const qHTML = coeffMapToPolyHTML(Q, maxDeg);
+
+                return {
+                    step: 2,
+                    isGridExercise: true,
+                    degrees,
+                    polyLabels: ['P(x)', 'Q(x)'],
+                    expectedRows: [P, Q],
+                    expectedResultRow: R,
+                    opSymbol: '−',
+                    moduleTitle: 'Polinomis: Resta amb graella',
+                    hint: 'Pas 2 de 4 · Resta de 2 polinomis',
+                    instruction: 'Col·loca els termes de P(x) i Q(x) a les files i resta (P(x) − Q(x)):',
+                    problemHTML: `P(x) = ${pHTML}<br>Q(x) = ${qHTML}`,
+                    problemText: `P(x) = ${coeffMapToPolyText(P, maxDeg)} ; Q(x) = ${coeffMapToPolyText(Q, maxDeg)}`,
+                    targetTermsMap: coeffMapToTargetTermsMap(R, maxDeg),
+                    solutionHTML: coeffMapToPolyHTML(R, maxDeg),
+                    solutionText: coeffMapToPolyText(R, maxDeg),
+                    explanation: `Recorda que restar Q(x) equival a canviar el signe de tots els seus termes abans de sumar-los a P(x): ${coeffMapToPolyText(R, maxDeg)}.`
+                };
+            } else if (step === 3) {
+                const P = generatePolyCoeffMap(maxDeg, true, 2);
+                const Q = generatePolyCoeffMap(maxDeg, true, 2);
+                const R = {};
+                degrees.forEach(d => { R[d] = addFrac(P[d], Q[d]); });
+
+                const pHTML = coeffMapToPolyHTML(P, maxDeg);
+                const qHTML = coeffMapToPolyHTML(Q, maxDeg);
+
+                return {
+                    step: 3,
+                    isGridExercise: true,
+                    degrees,
+                    polyLabels: ['P(x)', 'Q(x)'],
+                    expectedRows: [P, Q],
+                    expectedResultRow: R,
+                    opSymbol: '+',
+                    moduleTitle: 'Polinomis: Suma amb coeficients fraccionaris',
+                    hint: 'Pas 3 de 4 · 2 polinomis amb fraccions',
+                    instruction: 'Ordena per graus i calcula P(x) + Q(x) simplificant les fraccions:',
+                    problemHTML: `P(x) = ${pHTML}<br>Q(x) = ${qHTML}`,
+                    problemText: `P(x) = ${coeffMapToPolyText(P, maxDeg)} ; Q(x) = ${coeffMapToPolyText(Q, maxDeg)}`,
+                    targetTermsMap: coeffMapToTargetTermsMap(R, maxDeg),
+                    solutionHTML: coeffMapToPolyHTML(R, maxDeg),
+                    solutionText: coeffMapToPolyText(R, maxDeg),
+                    explanation: `Sumant les fraccions de cada columna amb comú denominador obtenim: ${coeffMapToPolyText(R, maxDeg)}.`
+                };
+            } else {
+                const P = generatePolyCoeffMap(maxDeg, true, 2);
+                const Q = generatePolyCoeffMap(maxDeg, true, 2);
+                const S = generatePolyCoeffMap(maxDeg, true, 2);
+                const R = {};
+                degrees.forEach(d => { R[d] = addFrac(addFrac(P[d], Q[d]), S[d]); });
+
+                return {
+                    step: 4,
+                    isGridExercise: true,
+                    degrees,
+                    polyLabels: ['P(x)', 'Q(x)', 'R(x)'],
+                    expectedRows: [P, Q, S],
+                    expectedResultRow: R,
+                    opSymbol: '+',
+                    moduleTitle: 'Polinomis: Suma de 3 polinomis amb fraccions',
+                    hint: 'Pas 4 de 4 · 3 polinomis amb fraccions',
+                    instruction: 'Ordena els 3 polinomis per grau i calcula P(x) + Q(x) + R(x):',
+                    problemHTML: `P(x) = ${coeffMapToPolyHTML(P, maxDeg)}<br>Q(x) = ${coeffMapToPolyHTML(Q, maxDeg)}<br>R(x) = ${coeffMapToPolyHTML(S, maxDeg)}`,
+                    problemText: `P(x) = ${coeffMapToPolyText(P, maxDeg)} ; Q(x) = ${coeffMapToPolyText(Q, maxDeg)} ; R(x) = ${coeffMapToPolyText(S, maxDeg)}`,
+                    targetTermsMap: coeffMapToTargetTermsMap(R, maxDeg),
+                    solutionHTML: coeffMapToPolyHTML(R, maxDeg),
+                    solutionText: coeffMapToPolyText(R, maxDeg),
+                    explanation: `Sumant els tres polinomis columna a columna per graus obtenim: ${coeffMapToPolyText(R, maxDeg)}.`
+                };
+            }
+        }
+
+        // --- MÒDUL 5: Polinomis Multiplicació (4 productes progressius) ---
+        function multiplyPolyArrays(poly1, poly2) {
+            const resMap = {};
+            for (const t1 of poly1) {
+                for (const t2 of poly2) {
+                    const coef = mulFrac(t1.coef, t2.coef);
+                    if (coef.n === 0) continue;
+                    const vars = { ...t1.vars };
+                    Object.keys(t2.vars).forEach(v => {
+                        vars[v] = (vars[v] || 0) + t2.vars[v];
+                    });
+                    const key = getCanonicalVarKey(vars);
+                    if (!resMap[key]) resMap[key] = { coef: { n: 0, d: 1 }, vars };
+                    resMap[key].coef = addFrac(resMap[key].coef, coef);
+                }
+            }
+            Object.keys(resMap).forEach(k => {
+                if (resMap[k].coef.n === 0) delete resMap[k];
+            });
+            return resMap;
+        }
+
+        function polyArrayToHTML(arr) {
+            return arr.map((t, i) => renderMonomialHTML(t.coef, t.vars, i === 0)).join('');
+        }
+
+        function polyArrayToText(arr) {
+            return arr.map((t, i) => renderMonomialText(t.coef, t.vars, i === 0)).join('');
+        }
+
+        function generateModule5Exercise(step) {
+            if (step === 1) {
+                const mCoef = { n: randNonZero(-4, 5), d: 1 };
+                const mVars = { x: randInt(1, 2) };
+                const monom = [{ coef: mCoef, vars: mVars }];
+
+                const poly = [
+                    { coef: { n: randNonZero(-5, 5), d: 1 }, vars: { x: 2 } },
+                    { coef: { n: randNonZero(-5, 5), d: 1 }, vars: { x: 1 } },
+                    { coef: { n: randNonZero(-6, 6), d: 1 }, vars: {} }
+                ];
+                const targetMap = multiplyPolyArrays(monom, poly);
+                const mHtml = mCoef.n < 0 ? `(${polyArrayToHTML(monom)})` : polyArrayToHTML(monom);
+
+                return {
+                    step: 1,
+                    inputMode: 'algebra',
+                    moduleTitle: 'Polinomis: Monomi per polinomi',
+                    hint: 'Exercici 1 de 4 · Propietat distributiva',
+                    instruction: 'Multiplica el monomi per tots els termes del polinomi:',
+                    problemHTML: `${mHtml} · (${polyArrayToHTML(poly)})`,
+                    problemText: `(${polyArrayToText(monom)}) · (${polyArrayToText(poly)})`,
+                    targetTermsMap: targetMap,
+                    solutionHTML: renderPolyMapHTML(targetMap),
+                    solutionText: renderPolyMapText(targetMap),
+                    explanation: `Apliquem la propietat distributiva multiplicant ${polyArrayToText(monom)} per cada terme del parèntesi: ${renderPolyMapText(targetMap)}.`
+                };
+            } else if (step === 2) {
+                const monom = [{ coef: { n: randNonZero(-4, 4), d: 1 }, vars: { x: 1, y: 1 } }];
+                const poly = [
+                    { coef: { n: randNonZero(-4, 5), d: 1 }, vars: { x: 2 } },
+                    { coef: { n: randNonZero(-4, 5), d: 1 }, vars: { x: 1, y: 1 } },
+                    { coef: { n: randNonZero(-4, 5), d: 1 }, vars: { y: 1 } }
+                ];
+                const targetMap = multiplyPolyArrays(monom, poly);
+                const mHtml = monom[0].coef.n < 0 ? `(${polyArrayToHTML(monom)})` : polyArrayToHTML(monom);
+
+                return {
+                    step: 2,
+                    inputMode: 'algebra',
+                    moduleTitle: 'Polinomis: Multiplicació amb dues variables',
+                    hint: 'Exercici 2 de 4 · Variables x i y',
+                    instruction: 'Desenvolupa el producte següent:',
+                    problemHTML: `${mHtml} · (${polyArrayToHTML(poly)})`,
+                    problemText: `(${polyArrayToText(monom)}) · (${polyArrayToText(poly)})`,
+                    targetTermsMap: targetMap,
+                    solutionHTML: renderPolyMapHTML(targetMap),
+                    solutionText: renderPolyMapText(targetMap),
+                    explanation: `Multipliquem coeficients i sumem per separat els exponents de x i de y: ${renderPolyMapText(targetMap)}.`
+                };
+            } else if (step === 3) {
+                const b1 = [
+                    { coef: { n: randNonZero(-4, 5), d: 1 }, vars: { x: 1 } },
+                    { coef: { n: randNonZero(-6, 6), d: 1 }, vars: {} }
+                ];
+                const b2 = [
+                    { coef: { n: randNonZero(-4, 5), d: 1 }, vars: { x: 1 } },
+                    { coef: { n: randNonZero(-6, 6), d: 1 }, vars: {} }
+                ];
+                const targetMap = multiplyPolyArrays(b1, b2);
+
+                return {
+                    step: 3,
+                    inputMode: 'algebra',
+                    moduleTitle: 'Polinomis: Producte de dos binomis',
+                    hint: 'Exercici 3 de 4 · Binomi per binomi',
+                    instruction: 'Multiplica els dos binomis i redueix els termes semblants:',
+                    problemHTML: `(${polyArrayToHTML(b1)}) · (${polyArrayToHTML(b2)})`,
+                    problemText: `(${polyArrayToText(b1)}) · (${polyArrayToText(b2)})`,
+                    targetTermsMap: targetMap,
+                    solutionHTML: renderPolyMapHTML(targetMap),
+                    solutionText: renderPolyMapText(targetMap),
+                    explanation: `Multipliquem cada terme del primer binomi pels dos del segon i sumem els termes centrals en x: ${renderPolyMapText(targetMap)}.`
+                };
+            } else {
+                const den = pickRandom([2, 3, 4]);
+                let num = randNonZero(-3, 3);
+                if (num % den === 0) num += 1;
+                const monom = [{ coef: simplifyFrac(num, den), vars: { x: 1 } }];
+
+                const poly = [
+                    { coef: { n: den * randNonZero(-2, 3), d: 1 }, vars: { x: 2 } },
+                    { coef: simplifyFrac(randNonZero(-3, 3), 2), vars: { x: 1 } },
+                    { coef: { n: den * randNonZero(-3, 3), d: 1 }, vars: {} }
+                ];
+                const targetMap = multiplyPolyArrays(monom, poly);
+
+                return {
+                    step: 4,
+                    inputMode: 'algebra',
+                    moduleTitle: 'Polinomis: Multiplicació amb fracció',
+                    hint: 'Exercici 4 de 4 · Coeficients fraccionaris',
+                    instruction: 'Multiplica i simplifica totes les fraccions resultants:',
+                    problemHTML: `(${polyArrayToHTML(monom)}) · (${polyArrayToHTML(poly)})`,
+                    problemText: `(${polyArrayToText(monom)}) · (${polyArrayToText(poly)})`,
+                    targetTermsMap: targetMap,
+                    solutionHTML: renderPolyMapHTML(targetMap),
+                    solutionText: renderPolyMapText(targetMap),
+                    explanation: `Multiplicant i simplificant cada fracció obtenim: ${renderPolyMapText(targetMap)}.`
+                };
+            }
+        }
+
+        function generateExercise() {
+            if (state.selectedModule === 1) return generateModule1Exercise(getActiveTier());
+            if (state.selectedModule === 2) return generateModule2Exercise(getActiveTier());
+            if (state.selectedModule === 3) return generateModule3Exercise(getActiveTier());
+            if (state.selectedModule === 4) return generateModule4Exercise(state.mod4Step);
+            return generateModule5Exercise(state.mod5Step);
+        }
+
+        // ==========================================
+        // 6. GRAELLA INTERACTIVA DEL MÒDUL 4
+        // ==========================================
+        function buildModule4Grid(ex) {
+            state.gridDegrees = ex.degrees;
+            state.gridCells = [];
+            state.activeGridCellId = null;
+
+            const degs = ex.degrees;
+            let html = '<thead><tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-600">';
+            html += '<th class="p-2.5 border-r border-slate-200 text-left">Polinomi</th>';
+            degs.forEach(d => {
+                const label = d === 0 ? 'Terme ind.' : (d === 1 ? 'Grau 1 (x)' : `Grau ${d} (x<sup>${d}</sup>)`);
+                html += `<th class="p-2.5 border-r last:border-r-0 border-slate-200 text-center">${label}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+
+            ex.polyLabels.forEach((pLabel, rIdx) => {
+                html += '<tr class="border-b border-slate-200 bg-white">';
+                const prefix = rIdx === 0 ? '' : `<span class="text-amber-600 font-extrabold mr-1">${ex.opSymbol}</span>`;
+                html += `<td class="p-2.5 border-r border-slate-200 font-bold text-slate-700 text-left whitespace-nowrap">${prefix}${pLabel}</td>`;
+                degs.forEach((d, cIdx) => {
+                    const cellId = `r${rIdx}_c${cIdx}`;
+                    state.gridCells.push({ id: cellId, row: rIdx, col: cIdx, deg: d, isResult: false, raw: '' });
+                    html += `<td class="p-1.5 border-r last:border-r-0 border-slate-200">
+                        <div id="cell-${cellId}" data-cell-id="${cellId}" class="poly-grid-cell min-h-[42px] px-2 py-1.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-indigo-300 cursor-pointer flex items-center justify-center font-bold text-slate-800 transition-all">
+                            <span class="text-slate-300 text-xs font-normal">0</span>
+                        </div>
+                    </td>`;
+                });
+                html += '</tr>';
+            });
+
+            html += '<tr class="bg-indigo-50/60 border-t-2 border-indigo-300">';
+            html += `<td class="p-2.5 border-r border-slate-200 font-extrabold text-indigo-900 text-left whitespace-nowrap">Resultat</td>`;
+            degs.forEach((d, cIdx) => {
+                const cellId = `res_c${cIdx}`;
+                state.gridCells.push({ id: cellId, row: -1, col: cIdx, deg: d, isResult: true, raw: '' });
+                html += `<td class="p-1.5 border-r last:border-r-0 border-slate-200">
+                    <div id="cell-${cellId}" data-cell-id="${cellId}" class="poly-grid-cell min-h-[44px] px-2 py-1.5 rounded-xl border-2 border-indigo-200 bg-white hover:border-indigo-400 cursor-pointer flex items-center justify-center font-bold text-indigo-950 transition-all">
+                        <span class="text-slate-300 text-xs font-normal">?</span>
+                    </div>
+                </td>`;
+            });
+            html += '</tr></tbody>';
+
+            els.polyGridTable.innerHTML = html;
+
+            document.querySelectorAll('.poly-grid-cell').forEach(cellEl => {
+                cellEl.addEventListener('click', () => {
+                    if (state.isAnswered) return;
+                    selectGridCell(cellEl.dataset.cellId);
+                });
+            });
+
+            if (state.gridCells.length > 0) {
+                selectGridCell(state.gridCells[0].id);
+            }
+        }
+
+        function selectGridCell(cellId) {
+            state.activeGridCellId = cellId;
+            setExponentMode(false);
+            document.querySelectorAll('.poly-grid-cell').forEach(el => {
+                const isSelected = el.dataset.cellId === cellId;
+                el.classList.toggle('ring-2', isSelected);
+                el.classList.toggle('ring-indigo-500', isSelected);
+                el.classList.toggle('border-indigo-600', isSelected);
+            });
+        }
+
+        function renderAllGridCells() {
+            state.gridCells.forEach(cell => {
+                const el = document.getElementById(`cell-${cell.id}`);
+                if (!el) return;
+                if (!cell.raw) {
+                    el.innerHTML = `<span class="text-slate-300 text-xs font-normal">${cell.isResult ? '?' : '0'}</span>`;
+                } else {
+                    el.innerHTML = formatRawToRichHTML(cell.raw);
+                }
+            });
+        }
+
+        function parseGridCellTerm(rawStr) {
+            if (!rawStr || !rawStr.trim()) return { coef: { n: 0, d: 1 }, deg: null };
+            const parsed = parseAlgebraicExpression(rawStr);
+            if (parsed.error) return { error: parsed.error };
+            const keys = Object.keys(parsed.termsMap);
+            if (keys.length === 0) return { coef: { n: 0, d: 1 }, deg: null };
+            if (keys.length > 1) return { error: 'Només un monomi per casella' };
+            const term = parsed.termsMap[keys[0]];
+            const varKeys = Object.keys(term.vars);
+            if (varKeys.length === 0) return { coef: term.coef, deg: 0 };
+            if (varKeys.length === 1 && varKeys[0] === 'x') return { coef: term.coef, deg: term.vars.x };
+            return { error: 'Variable incorrecta' };
+        }
+
+        // ==========================================
+        // 7. CONTROL DE L'ENTRADA VISUAL I TECLAT
+        // ==========================================
+        function setExponentMode(active) {
+            state.exponentMode = active;
+            if (active) {
+                els.exponentModeIndicator.classList.remove('hidden');
+                els.gridExponentIndicator.classList.remove('hidden');
+                els.btnToggleExp.classList.remove('bg-violet-600', 'hover:bg-violet-700');
+                els.btnToggleExp.classList.add('bg-indigo-800', 'ring-2', 'ring-indigo-300');
+            } else {
+                els.exponentModeIndicator.classList.add('hidden');
+                els.gridExponentIndicator.classList.add('hidden');
+                els.btnToggleExp.classList.add('bg-violet-600', 'hover:bg-violet-700');
+                els.btnToggleExp.classList.remove('bg-indigo-800', 'ring-2', 'ring-indigo-300');
+            }
+        }
+
+        function updateAnswerDisplay() {
+            if (state.currentExercise && state.currentExercise.isGridExercise) {
+                renderAllGridCells();
+                return;
+            }
+
+            if (!state.rawExpression) {
+                els.answerDisplayBox.innerHTML = '<span id="answer-placeholder" class="text-slate-400 font-normal text-base sm:text-lg">Escriu aquí la teva resposta...</span>';
+                els.livePreview.innerHTML = '—';
+                els.livePreview.classList.remove('text-rose-500');
+                els.livePreview.classList.add('text-indigo-600');
+                return;
+            }
+
+            els.answerDisplayBox.innerHTML = formatRawToRichHTML(state.rawExpression);
+
+            const parsed = parseAlgebraicExpression(state.rawExpression);
+            if (parsed.error) {
+                els.livePreview.textContent = '...';
+                els.livePreview.classList.remove('text-indigo-600');
+                els.livePreview.classList.add('text-amber-600');
+            } else {
+                els.livePreview.innerHTML = renderPolyMapHTML(parsed.termsMap);
+                els.livePreview.classList.remove('text-amber-600', 'text-rose-500');
+                els.livePreview.classList.add('text-indigo-600');
+            }
+        }
+
+        function getActiveRawTarget() {
+            if (state.currentExercise && state.currentExercise.isGridExercise) {
+                const cell = state.gridCells.find(c => c.id === state.activeGridCellId);
+                return cell ? cell.raw : '';
+            }
+            return state.rawExpression;
+        }
+
+        function setActiveRawTarget(newVal) {
+            if (state.currentExercise && state.currentExercise.isGridExercise) {
+                const cell = state.gridCells.find(c => c.id === state.activeGridCellId);
+                if (cell) cell.raw = newVal;
+            } else {
+                state.rawExpression = newVal;
+            }
+            updateAnswerDisplay();
+        }
+
+        function handleVirtualKey(action, val) {
+            if (state.isAnswered) return;
+            let raw = getActiveRawTarget();
+
+            if (action === 'toggle-exp') {
+                if (!state.exponentMode) {
+                    if (/[a-zA-Z0-9]$/.test(raw)) {
+                        setActiveRawTarget(raw + '^');
+                        setExponentMode(true);
+                    }
+                } else {
+                    if (raw.endsWith('^')) setActiveRawTarget(raw.slice(0, -1));
+                    setExponentMode(false);
+                }
+                return;
+            }
+
+            if (action === 'var') {
+                if (state.exponentMode) {
+                    if (raw.endsWith('^')) raw = raw.slice(0, -1);
+                    setExponentMode(false);
+                }
+                setActiveRawTarget(raw + val);
+                return;
+            }
+
+            if (action === 'digit') {
+                setActiveRawTarget(raw + val);
+                return;
+            }
+
+            if (action === 'frac') {
+                if (state.exponentMode) {
+                    if (raw.endsWith('^')) raw = raw.slice(0, -1);
+                    setExponentMode(false);
+                }
+                if (/([0-9]+|[a-zA-Z](?:\^[0-9]+)?)$/.test(raw) && !/\/[0-9]*$/.test(raw)) {
+                    setActiveRawTarget(raw + '/');
+                } else if (raw === '' || /[+\-]\s*$/.test(raw)) {
+                    setActiveRawTarget(raw + '1/');
+                }
+                return;
+            }
+
+            if (action === 'op') {
+                if (state.exponentMode) {
+                    if (raw.endsWith('^')) raw = raw.slice(0, -1);
+                    setExponentMode(false);
+                }
+                if (raw.endsWith('/')) raw = raw.slice(0, -1);
+
+                const trimmed = raw.trim();
+                if (trimmed === '' && val.trim() === '-') {
+                    setActiveRawTarget('-');
+                } else if (trimmed !== '' && !trimmed.endsWith('+') && !trimmed.endsWith('-')) {
+                    setActiveRawTarget(raw + val);
+                }
+                return;
+            }
+        }
+
+        function handleBackspace() {
+            if (state.isAnswered) return;
+            let raw = getActiveRawTarget();
+            if (!raw) return;
+
+            if (raw.endsWith(' + ') || raw.endsWith(' - ')) {
+                raw = raw.slice(0, -3);
+            } else {
+                const removed = raw.slice(-1);
+                raw = raw.slice(0, -1);
+                if (removed === '^' || raw.endsWith('^')) {
+                    if (raw.endsWith('^')) raw = raw.slice(0, -1);
+                    setExponentMode(false);
+                }
+            }
+            if (!/\^[0-9]*$/.test(raw)) {
+                setExponentMode(false);
+            }
+            setActiveRawTarget(raw);
+        }
+
+        function handleClearAll() {
+            if (state.isAnswered) return;
+            setExponentMode(false);
+            setActiveRawTarget('');
+        }
+
+        // ==========================================
+        // 8. ACTUALITZACIÓ D'INTERFÍCIE I PROGRÉS
+        // ==========================================
+        function getModuleDisplayName(modNum) {
+            if (modNum === 1) return '1. Teoria bàsica';
+            if (modNum === 2) return '2. Monomis (Suma/Resta)';
+            if (modNum === 3) return '3. Monomis (Altres op.)';
+            if (modNum === 4) return '4. Polinomis (Suma/Resta)';
+            return '5. Polinomis (Multiplicació)';
+        }
+
+        function getTotalModuleGoal() {
+            return (state.selectedModule === 4 || state.selectedModule === 5) ? 4 : 10;
+        }
+
+        function updateProgressUI() {
+            const totalGoal = getTotalModuleGoal();
+            els.scoreBadge.textContent = `${state.score} / ${totalGoal}`;
+            els.progressText.textContent = `Encerts totals: ${state.score} / ${totalGoal}`;
+            const pct = Math.min(100, Math.round((state.score / totalGoal) * 100));
+            els.progressBar.style.width = `${pct}%`;
+
+            if (state.selectedModule === 4) {
+                els.sublevelPillsGrid.classList.add('hidden');
+                els.mod5PillsGrid.classList.add('hidden');
+                els.mod4PillsGrid.classList.remove('hidden');
+
+                const stepNames = ['Pas 1 · Suma', 'Pas 2 · Resta', 'Pas 3 · Suma fracció', 'Pas 4 · 3 fraccions'];
+                els.difficultyBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+                els.difficultyBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500"></span>${stepNames[state.mod4Step - 1]}`;
+
+                for (let i = 1; i <= 4; i++) {
+                    const pill = document.getElementById(`m4-pill-${i}`);
+                    if (i < state.mod4Step) {
+                        pill.className = 'py-1 px-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    } else if (i === state.mod4Step) {
+                        pill.className = 'py-1 px-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold';
+                    } else {
+                        pill.className = 'py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200';
+                    }
+                }
+                return;
+            }
+
+            if (state.selectedModule === 5) {
+                els.sublevelPillsGrid.classList.add('hidden');
+                els.mod4PillsGrid.classList.add('hidden');
+                els.mod5PillsGrid.classList.remove('hidden');
+
+                const stepNames = ['Producte 1 · Monomi·Polinomi', 'Producte 2 · 2 variables', 'Producte 3 · Binomi·Binomi', 'Producte 4 · Amb fracció'];
+                els.difficultyBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+                els.difficultyBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500"></span>${stepNames[state.mod5Step - 1]}`;
+
+                for (let i = 1; i <= 4; i++) {
+                    const pill = document.getElementById(`m5-pill-${i}`);
+                    if (i < state.mod5Step) {
+                        pill.className = 'py-1 px-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    } else if (i === state.mod5Step) {
+                        pill.className = 'py-1 px-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold';
+                    } else {
+                        pill.className = 'py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200';
+                    }
+                }
+                return;
+            }
+
+            els.sublevelPillsGrid.classList.remove('hidden');
+            els.mod4PillsGrid.classList.add('hidden');
+            els.mod5PillsGrid.classList.add('hidden');
+
+            if (state.selectedModule === 1) {
+                els.tierLabel1.textContent = 'Grau';
+                els.tierLabel2.textContent = 'Terme ind.';
+                els.tierLabel3.textContent = 'Construcció';
+            } else if (state.selectedModule === 2) {
+                els.tierLabel1.textContent = 'Fàcil';
+                els.tierLabel2.textContent = 'Mitjà';
+                els.tierLabel3.textContent = 'Difícil';
+            } else {
+                els.tierLabel1.textContent = 'Producte';
+                els.tierLabel2.textContent = 'Divisió';
+                els.tierLabel3.textContent = 'Potència';
+            }
+
+            els.tierCount1.textContent = `${state.tierHits[1]}/${state.tierTargets[1]}`;
+            els.tierCount2.textContent = `${state.tierHits[2]}/${state.tierTargets[2]}`;
+            els.tierCount3.textContent = `${state.tierHits[3]}/${state.tierTargets[3]}`;
+
+            const activeTier = getActiveTier();
+            [els.tierPill1, els.tierPill2, els.tierPill3].forEach((pill, idx) => {
+                const t = idx + 1;
+                if (state.tierHits[t] >= state.tierTargets[t]) {
+                    pill.className = 'py-1 px-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+                } else if (t === activeTier) {
+                    pill.className = 'py-1 px-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold';
+                } else {
+                    pill.className = 'py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200';
+                }
+            });
+
+            if (activeTier === 1) {
+                els.difficultyBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+                els.difficultyBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Bloc 1 · ${els.tierLabel1.textContent}`;
+            } else if (activeTier === 2) {
+                els.difficultyBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+                els.difficultyBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span>Bloc 2 · ${els.tierLabel2.textContent}`;
+            } else {
+                els.difficultyBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+                els.difficultyBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span>Bloc 3 · ${els.tierLabel3.textContent}`;
+            }
+        }
+
+        function configureKeyboardForExercise(ex) {
+            if (ex.inputMode === 'numeric') {
+                els.keyboardAlgebraRow.classList.add('hidden');
+                els.keyboardNumericSignRow.classList.remove('hidden');
+            } else {
+                els.keyboardAlgebraRow.classList.remove('hidden');
+                els.keyboardNumericSignRow.classList.add('hidden');
+            }
+        }
+
+        function loadNewExercise() {
+            state.currentExercise = generateExercise();
+            state.rawExpression = '';
+            state.isAnswered = false;
+            setExponentMode(false);
+
+            const ex = state.currentExercise;
+            els.exerciseModuleTitle.textContent = ex.moduleTitle;
+            els.levelHintBadge.textContent = ex.hint;
+            els.problemInstruction.textContent = ex.instruction;
+            els.problemDisplay.innerHTML = ex.problemHTML;
+
+            configureKeyboardForExercise(ex);
+
+            if (ex.isGridExercise) {
+                els.standardAnswerContainer.classList.add('hidden');
+                els.polyGridContainer.classList.remove('hidden');
+                buildModule4Grid(ex);
+            } else {
+                els.polyGridContainer.classList.add('hidden');
+                els.standardAnswerContainer.classList.remove('hidden');
+                updateAnswerDisplay();
+            }
+
+            els.feedbackBox.classList.add('hidden');
+            els.btnCheck.classList.remove('hidden');
+            els.answerDisplayBox.classList.remove('border-emerald-500', 'bg-emerald-50/30', 'border-rose-500', 'bg-rose-50/30');
+            els.answerDisplayBox.classList.add('border-slate-200', 'bg-slate-50');
+            updateProgressUI();
+        }
+
+        function checkAnswer() {
+            if (state.isAnswered) return;
+            const ex = state.currentExercise;
+
+            if (ex.isGridExercise) {
+                let allRowsCorrect = true;
+                let anySyntaxError = false;
+                const userResultPolyMap = {};
+
+                for (const cell of state.gridCells) {
+                    const cellEl = document.getElementById(`cell-${cell.id}`);
+                    const parsedCell = parseGridCellTerm(cell.raw);
+
+                    if (parsedCell.error) {
+                        anySyntaxError = true;
+                        break;
+                    }
+
+                    const expectedCoef = cell.isResult
+                        ? ex.expectedResultRow[cell.deg]
+                        : ex.expectedRows[cell.row][cell.deg];
+
+                    const isZeroCell = parsedCell.coef.n === 0;
+                    const expectedIsZero = expectedCoef.n === 0;
+
+                    let cellOk = false;
+                    if (isZeroCell && expectedIsZero) {
+                        cellOk = true;
+                    } else if (!isZeroCell && !expectedIsZero && parsedCell.deg === cell.deg && fracEquals(parsedCell.coef, expectedCoef)) {
+                        cellOk = true;
+                    }
+
+                    if (!cellOk) {
+                        allRowsCorrect = false;
+                        if (cellEl) {
+                            cellEl.classList.remove('border-slate-200', 'border-indigo-200', 'border-indigo-600');
+                            cellEl.classList.add('border-rose-500', 'bg-rose-50');
+                        }
+                    } else {
+                        if (cellEl) {
+                            cellEl.classList.remove('border-slate-200', 'border-indigo-200', 'border-indigo-600');
+                            cellEl.classList.add('border-emerald-500', 'bg-emerald-50');
+                        }
+                    }
+
+                    if (cell.isResult && !isZeroCell && parsedCell.deg !== null) {
+                        const vars = parsedCell.deg > 0 ? { x: parsedCell.deg } : {};
+                        userResultPolyMap[getCanonicalVarKey(vars)] = { coef: parsedCell.coef, vars };
+                    }
+                }
+
+                if (anySyntaxError) {
+                    els.exerciseCard.classList.remove('shake');
+                    void els.exerciseCard.offsetWidth;
+                    els.exerciseCard.classList.add('shake');
+                    return;
+                }
+
+                state.isAnswered = true;
+                state.attempts++;
+                setExponentMode(false);
+                els.btnCheck.classList.add('hidden');
+                els.feedbackBox.classList.remove('hidden');
+
+                const userResText = renderPolyMapText(userResultPolyMap);
+                const userResHTML = renderPolyMapHTML(userResultPolyMap);
+
+                if (allRowsCorrect) {
+                    state.score++;
+                    state.mod4Step++;
+
+                    els.feedbackBox.className = 'mt-5 p-5 rounded-2xl border border-emerald-200 bg-emerald-50/90 text-emerald-900 fade-in';
+                    els.feedbackIcon.innerHTML = '<i data-lucide="check-circle" class="w-6 h-6 text-emerald-600"></i>';
+                    els.feedbackTitle.textContent = 'Molt bé! Graella i resultat correctes';
+                    els.feedbackMessage.textContent = ex.explanation;
+                    els.correctAnswerDisplay.classList.add('hidden');
+                } else {
+                    els.feedbackBox.className = 'mt-5 p-5 rounded-2xl border border-rose-200 bg-rose-50/90 text-rose-900 fade-in';
+                    els.feedbackIcon.innerHTML = '<i data-lucide="x-circle" class="w-6 h-6 text-rose-600"></i>';
+                    els.feedbackTitle.textContent = 'Hi ha alguna casella incorrecta';
+                    els.feedbackMessage.textContent = ex.explanation;
+                    els.correctAnswerDisplay.classList.remove('hidden');
+                    els.solutionText.innerHTML = ex.solutionHTML;
+                }
+
+                state.history.push({
+                    problemHTML: ex.problemHTML,
+                    userAnswerHTML: userResHTML,
+                    solutionHTML: ex.solutionHTML,
+                    isCorrect: allRowsCorrect
+                });
+
+                updateProgressUI();
+                const isFinished = state.score >= getTotalModuleGoal();
+                els.btnNextText.textContent = isFinished ? 'Veure la meva nota final' : 'Següent Exercici';
+                lucide.createIcons();
+                return;
+            }
+
+            if (state.exponentMode && state.rawExpression.endsWith('^')) {
+                state.rawExpression = state.rawExpression.slice(0, -1);
+                setExponentMode(false);
+                updateAnswerDisplay();
+            }
+
+            const parsed = parseAlgebraicExpression(state.rawExpression);
+            if (parsed.error) {
+                els.exerciseCard.classList.remove('shake');
+                void els.exerciseCard.offsetWidth;
+                els.exerciseCard.classList.add('shake');
+                els.livePreview.textContent = `Revisa l'expressió (${parsed.error})`;
+                els.livePreview.classList.remove('text-indigo-600');
+                els.livePreview.classList.add('text-rose-500');
+                return;
+            }
+
+            state.isAnswered = true;
+            state.attempts++;
+            setExponentMode(false);
+            els.btnCheck.classList.add('hidden');
+            els.feedbackBox.classList.remove('hidden');
+
+            const isCorrect = areExpressionsEqual(parsed.termsMap, ex.targetTermsMap);
+
+            if (isCorrect) {
+                state.score++;
+                if (state.selectedModule === 5) {
+                    state.mod5Step++;
+                } else {
+                    state.tierHits[ex.tier]++;
+                }
+
+                els.answerDisplayBox.classList.remove('border-slate-200', 'bg-slate-50');
+                els.answerDisplayBox.classList.add('border-emerald-500', 'bg-emerald-50/40');
+                els.feedbackBox.className = 'mt-5 p-5 rounded-2xl border border-emerald-200 bg-emerald-50/90 text-emerald-900 fade-in';
+                els.feedbackIcon.innerHTML = '<i data-lucide="check-circle" class="w-6 h-6 text-emerald-600"></i>';
+                els.feedbackTitle.textContent = 'Correcte! Molt ben resolt';
+                els.feedbackMessage.textContent = ex.explanation;
+                els.correctAnswerDisplay.classList.add('hidden');
+            } else {
+                els.answerDisplayBox.classList.remove('border-slate-200', 'bg-slate-50');
+                els.answerDisplayBox.classList.add('border-rose-500', 'bg-rose-50/40');
+                els.feedbackBox.className = 'mt-5 p-5 rounded-2xl border border-rose-200 bg-rose-50/90 text-rose-900 fade-in';
+                els.feedbackIcon.innerHTML = '<i data-lucide="x-circle" class="w-6 h-6 text-rose-600"></i>';
+                els.feedbackTitle.textContent = 'No és correcte';
+                els.feedbackMessage.textContent = ex.explanation;
+                els.correctAnswerDisplay.classList.remove('hidden');
+                els.solutionText.innerHTML = ex.solutionHTML;
+            }
+
+            state.history.push({
+                problemHTML: ex.problemHTML,
+                userAnswerHTML: formatRawToRichHTML(state.rawExpression),
+                solutionHTML: ex.solutionHTML,
+                isCorrect
+            });
+
+            updateProgressUI();
+
+            const isFinished = state.score >= getTotalModuleGoal();
+            els.btnNextText.textContent = isFinished ? 'Veure la meva nota final' : 'Següent Exercici';
+            lucide.createIcons();
+        }
+
+        async function showResultsScreen() {
+            els.screenPractice.classList.add('hidden');
+            els.screenResults.classList.remove('hidden');
+            els.btnOpenTeacher.classList.remove('hidden');
+
+            const totalGoal = getTotalModuleGoal();
+            const rawGrade = (state.score / Math.max(state.attempts, totalGoal)) * 10;
+            const formattedGrade = rawGrade.toFixed(1);
+            const moduleLabel = getModuleDisplayName(state.selectedModule);
+
+            els.resultModuleBadge.textContent = `${moduleLabel} · Completat`;
+            els.resultStudentName.textContent = state.studentName;
+            els.finalGrade.textContent = formattedGrade;
+            els.finalHits.textContent = state.score;
+            els.finalTotal.textContent = `/ ${state.attempts}`;
+            els.btnRestartText.textContent = `Repetir ${moduleLabel}`;
+
+            if (rawGrade >= 9) {
+                els.resultMotivation.textContent = 'Excel·lent! Has demostrat un domini fantàstic del llenguatge algebraic.';
+            } else if (rawGrade >= 7) {
+                els.resultMotivation.textContent = 'Molt bona feina! Has superat el mòdul amb molt bon ritme.';
+            } else {
+                els.resultMotivation.textContent = 'Mòdul completat! Continua practicant per guanyar rapidesa i precisió.';
+            }
+
+            els.summaryList.innerHTML = state.history.map((item, idx) => `
+                <div class="p-3.5 rounded-2xl border ${item.isCorrect ? 'bg-emerald-50/40 border-emerald-200/70' : 'bg-rose-50/40 border-rose-200/70'} flex items-center justify-between gap-3 text-sm">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${item.isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                            ${idx + 1}
+                        </span>
+                        <div class="truncate">
+                            <span class="math-display font-semibold text-slate-800 block truncate">${item.problemHTML}</span>
+                            <span class="text-xs text-slate-500">La teva resposta: <strong class="math-display text-slate-700">${item.userAnswerHTML}</strong></span>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        ${item.isCorrect 
+                            ? '<span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">Correcte</span>' 
+                            : `<span class="block text-xs font-bold text-rose-700">Solució: <span class="math-display">${item.solutionHTML}</span></span>`
+                        }
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+
+            await saveResultToDatabase({
+                studentName: state.studentName,
+                moduleName: moduleLabel,
+                score: state.score,
+                totalQuestions: state.attempts,
+                grade: formattedGrade
+            });
+        }
+
+        function startNewSession() {
+            state.score = 0;
+            state.attempts = 0;
+            state.tierHits = { 1: 0, 2: 0, 3: 0 };
+            state.mod4Step = 1;
+            state.mod5Step = 1;
+            state.history = [];
+            state.rawExpression = '';
+            state.isAnswered = false;
+            setExponentMode(false);
+
+            els.displayStudentName.textContent = state.studentName;
+            els.headerStats.classList.remove('hidden');
+            els.btnOpenTeacher.classList.add('hidden');
+            els.screenStart.classList.add('hidden');
+            els.screenResults.classList.add('hidden');
+            els.screenPractice.classList.remove('hidden');
+
+            loadNewExercise();
+        }
+
+        function returnToMainMenu() {
+            els.screenPractice.classList.add('hidden');
+            els.screenResults.classList.add('hidden');
+            els.headerStats.classList.add('hidden');
+            els.btnOpenTeacher.classList.remove('hidden');
+            els.screenStart.classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 9. PANELL DOCENT (VISTA DOCENT)
+        // ==========================================
+        function renderTeacherTable() {
+            const query = (els.teacherSearch.value || '').trim().toLowerCase();
+            const filtered = teacherRecords.filter(r =>
+                (r.studentName || '').toLowerCase().includes(query) ||
+                (r.moduleName || '').toLowerCase().includes(query)
+            );
+
+            els.teacherTotalRecords.textContent = `${filtered.length} ${filtered.length === 1 ? 'registre' : 'registres'}`;
+
+            if (filtered.length === 0) {
+                els.teacherTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-10 text-center text-slate-400">
+                            No s'ha trobat cap resultat registrat.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            els.teacherTableBody.innerHTML = filtered.map(rec => {
+                const dateObj = rec.timestamp ? new Date(rec.timestamp) : new Date();
+                const dateStr = dateObj.toLocaleDateString('ca-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                const timeStr = dateObj.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' });
+                const numGrade = parseFloat(rec.grade || 0);
+                const gradeBadgeClass = numGrade >= 7
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : (numGrade >= 5 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-3.5 pr-4 font-bold text-slate-800">${rec.studentName || 'Anònim'}</td>
+                        <td class="py-3.5 px-4 text-slate-600 text-xs font-medium">${rec.moduleName || 'Mòdul'}</td>
+                        <td class="py-3.5 px-4 text-center font-mono text-slate-700">${rec.score} / ${rec.totalQuestions}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full font-bold text-xs ${gradeBadgeClass}">
+                                ${rec.grade}
+                            </span>
+                        </td>
+                        <td class="py-3.5 pl-4 text-right text-xs text-slate-400 whitespace-nowrap">${dateStr} · ${timeStr}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 10. ESDEVENIMENTS D'USUARI
+        // ==========================================
+        els.moduleCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const modNum = parseInt(card.dataset.module, 10);
+                state.selectedModule = modNum;
+
+                els.moduleCards.forEach(c => {
+                    const isSelected = parseInt(c.dataset.module, 10) === modNum;
+                    const iconBox = c.querySelector('.module-icon');
+                    const titleEl = c.querySelector('.module-title');
+                    const subEl = c.querySelector('.module-sub');
+                    const checkEl = c.querySelector('.module-check');
+
+                    if (isSelected) {
+                        c.className = 'module-card relative p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/50 cursor-pointer flex items-center justify-between gap-3 shadow-sm transition-all';
+                        iconBox.className = 'module-icon w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 transition-colors';
+                        titleEl.className = 'module-title block text-sm font-bold text-indigo-950';
+                        subEl.className = 'module-sub block text-xs font-semibold text-indigo-600';
+                        checkEl.setAttribute('data-lucide', 'check-circle-2');
+                        checkEl.className = 'module-check w-4 h-4 text-indigo-600 shrink-0';
+                    } else {
+                        c.className = 'module-card relative p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 cursor-pointer flex items-center justify-between gap-3 transition-all';
+                        iconBox.className = 'module-icon w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-colors';
+                        titleEl.className = 'module-title block text-sm font-bold text-slate-800';
+                        subEl.className = 'module-sub block text-xs font-medium text-slate-500';
+                        checkEl.setAttribute('data-lucide', 'circle');
+                        checkEl.className = 'module-check w-4 h-4 text-slate-300 shrink-0';
+                    }
+                });
+                lucide.createIcons();
+            });
+        });
+
+        els.startForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = els.studentNameInput.value.trim();
+            if (!name) {
+                els.nameError.classList.remove('hidden');
+                els.studentNameInput.focus();
+                return;
+            }
+            els.nameError.classList.add('hidden');
+            state.studentName = name;
+            startNewSession();
+        });
+
+        document.querySelectorAll('.math-key').forEach(btn => {
+            btn.addEventListener('click', () => {
+                handleVirtualKey(btn.dataset.action, btn.dataset.val);
+            });
+        });
+
+        document.getElementById('btn-backspace').addEventListener('click', handleBackspace);
+        document.getElementById('btn-clear-all').addEventListener('click', handleClearAll);
+        document.getElementById('btn-clear-input').addEventListener('click', handleClearAll);
+
+        document.addEventListener('keydown', (e) => {
+            if (els.screenPractice.classList.contains('hidden')) return;
+            if (state.isAnswered) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    els.btnNext.click();
+                }
+                return;
+            }
+
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                checkAnswer();
+            } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                handleBackspace();
+            } else if (/^[0-9]$/.test(e.key)) {
+                e.preventDefault();
+                handleVirtualKey('digit', e.key);
+            } else if (['x', 'y', 'z', 'X', 'Y', 'Z'].includes(e.key)) {
+                e.preventDefault();
+                if (!state.currentExercise || state.currentExercise.inputMode !== 'numeric') {
+                    handleVirtualKey('var', e.key.toLowerCase());
+                }
+            } else if (e.key === '+') {
+                e.preventDefault();
+                if (!state.currentExercise || state.currentExercise.inputMode !== 'numeric') {
+                    handleVirtualKey('op', ' + ');
+                }
+            } else if (e.key === '-') {
+                e.preventDefault();
+                if (state.currentExercise && state.currentExercise.inputMode === 'numeric') {
+                    handleVirtualKey('op', '-');
+                } else {
+                    handleVirtualKey('op', ' - ');
+                }
+            } else if (e.key === '/') {
+                e.preventDefault();
+                if (!state.currentExercise || state.currentExercise.inputMode !== 'numeric') {
+                    handleVirtualKey('frac', '/');
+                }
+            } else if (e.key === '^') {
+                e.preventDefault();
+                if (!state.currentExercise || state.currentExercise.inputMode !== 'numeric') {
+                    handleVirtualKey('toggle-exp', '');
+                }
+            }
+        });
+
+        els.btnCheck.addEventListener('click', checkAnswer);
+
+        els.btnNext.addEventListener('click', () => {
+            if (state.score >= getTotalModuleGoal()) {
+                showResultsScreen();
+            } else {
+                loadNewExercise();
+            }
+        });
+
+        els.btnRestartSame.addEventListener('click', startNewSession);
+        els.btnBackMenu.addEventListener('click', returnToMainMenu);
+        document.getElementById('header-logo').addEventListener('click', () => {
+            if (!els.screenStart.classList.contains('hidden')) return;
+            returnToMainMenu();
+        });
+
+        els.btnOpenTeacher.addEventListener('click', () => {
+            els.teacherPasswordInput.value = '';
+            els.teacherLoginError.classList.add('hidden');
+            els.modalTeacherLogin.classList.remove('hidden');
+            setTimeout(() => els.teacherPasswordInput.focus(), 50);
+        });
+
+        els.btnCloseLogin.addEventListener('click', () => {
+            els.modalTeacherLogin.classList.add('hidden');
+        });
+
+        els.teacherLoginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (els.teacherPasswordInput.value === 'cA-a6MvUqb6U') {
+                els.modalTeacherLogin.classList.add('hidden');
+                els.confirmClearBox.classList.add('hidden');
+                els.modalTeacherPanel.classList.remove('hidden');
+                listenToStudentResults();
+                renderTeacherTable();
+            } else {
+                els.teacherLoginError.classList.remove('hidden');
+            }
+        });
+
+        els.btnClosePanel.addEventListener('click', () => {
+            els.modalTeacherPanel.classList.add('hidden');
+        });
+
+        els.teacherSearch.addEventListener('input', renderTeacherTable);
+
+        els.btnClearRecords.addEventListener('click', () => {
+            els.confirmClearBox.classList.remove('hidden');
+        });
+
+        els.btnConfirmClearNo.addEventListener('click', () => {
+            els.confirmClearBox.classList.add('hidden');
+        });
+
+        els.btnConfirmClearYes.addEventListener('click', async () => {
+            await clearAllDatabaseRecords();
+            els.confirmClearBox.classList.add('hidden');
+        });
+
+        lucide.createIcons();
+        initFirebase();
+    </script>
+</body>
+</html>
