@@ -668,8 +668,12 @@
         import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
-        // 1. CONFIGURACIÓ DE FIREBASE (BASE DE DADES)
+        // 1. CONFIGURACIÓ DE BASE DE DADES (SUPABASE + FIREBASE)
         // ==========================================
+        // Enganxa aquí la URL i la clau pública (anon key) del teu projecte de Supabase:
+        const SUPABASE_URL = "https://plgdcuwkhvtsawnudcdp.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_B04U59WESOAlQpyXzeyWMQ_iegeaHwe";
+
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
         const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
@@ -678,8 +682,63 @@
         let auth = null;
         let currentUser = null;
         let teacherRecords = [];
+        let unsubscribeFirestore = null;
+        const LOCAL_STORAGE_KEY = 'llenguatge_algebraic_results_v1';
+
+        function getLocalRecords() {
+            try {
+                return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+            } catch {
+                return [];
+            }
+        }
+
+        function saveLocalRecord(record) {
+            try {
+                const list = getLocalRecords();
+                list.unshift(record);
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list.slice(0, 200)));
+            } catch {
+                // Ignorem errors d'emmagatzematge local
+            }
+        }
+
+        function isSupabaseConfigured() {
+            return SUPABASE_URL.trim() !== "" && SUPABASE_ANON_KEY.trim() !== "";
+        }
+
+        async function fetchSupabaseResults() {
+            if (!isSupabaseConfigured()) return;
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/student_results?select=*&order=timestamp.desc`, {
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                    }
+                });
+                if (!res.ok) throw new Error("Error carregant dades de Supabase");
+                const rows = await res.json();
+                teacherRecords = rows.map(r => ({
+                    id: r.id,
+                    studentName: r.student_name,
+                    moduleName: r.module_name,
+                    score: r.score,
+                    totalQuestions: r.total_questions,
+                    grade: r.grade,
+                    timestamp: r.timestamp
+                }));
+                renderTeacherTable();
+            } catch (error) {
+                teacherRecords = getLocalRecords();
+                renderTeacherTable();
+            }
+        }
 
         async function initFirebase() {
+            teacherRecords = getLocalRecords();
+            if (isSupabaseConfigured()) {
+                return;
+            }
             if (!firebaseConfig) return;
             try {
                 const app = initializeApp(firebaseConfig);
@@ -694,66 +753,147 @@
 
                 onAuthStateChanged(auth, (user) => {
                     currentUser = user;
-                    if (user) {
-                        listenToStudentResults();
-                    }
                 });
             } catch (error) {
-                console.error("Error inicialitzant la base de dades:", error);
+                // Fallback silenciós a memòria local
             }
         }
 
         function listenToStudentResults() {
-            if (!db || !currentUser) return;
-            const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'student_results');
-            onSnapshot(resultsCol, (snapshot) => {
-                teacherRecords = [];
-                snapshot.forEach((docSnap) => {
-                    teacherRecords.push({ id: docSnap.id, ...docSnap.data() });
-                });
-                teacherRecords.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            if (!db || !currentUser) {
+                teacherRecords = getLocalRecords();
                 renderTeacherTable();
-            }, (error) => {
-                console.error("Error llegint resultats:", error);
-            });
+                return;
+            }
+            if (unsubscribeFirestore) {
+                unsubscribeFirestore();
+            }
+            try {
+                const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'student_results');
+                unsubscribeFirestore = onSnapshot(resultsCol, (snapshot) => {
+                    const cloudRecords = [];
+                    snapshot.forEach((docSnap) => {
+                        cloudRecords.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    cloudRecords.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                    teacherRecords = cloudRecords.length > 0 ? cloudRecords : getLocalRecords();
+                    renderTeacherTable();
+                }, () => {
+                    // Si Firestore té permisos restringits, mostrem els registres locals sense error a consola
+                    teacherRecords = getLocalRecords();
+                    renderTeacherTable();
+                });
+            } catch {
+                teacherRecords = getLocalRecords();
+                renderTeacherTable();
+            }
         }
 
         async function saveResultToDatabase(record) {
             const statusEl = document.getElementById('cloud-save-status');
+            const payload = {
+                ...record,
+                timestamp: Date.now()
+            };
+
+            // Desem sempre una còpia local de seguretat
+            saveLocalRecord({ id: 'local_' + payload.timestamp, ...payload });
+
+            // 1. Guardat a Supabase (per a GitHub Pages / web externa)
+            if (isSupabaseConfigured()) {
+                try {
+                    const res = await fetch(`${SUPABASE_URL}/rest/v1/student_results`, {
+                        method: 'POST',
+                        headers: {
+                            'apikey': SUPABASE_ANON_KEY,
+                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                            'Content-Type': 'application/json',
+                            'Prefer': 'return=minimal'
+                        },
+                        body: JSON.stringify({
+                            student_name: payload.studentName,
+                            module_name: payload.moduleName,
+                            score: Number(payload.score),
+                            total_questions: Number(payload.totalQuestions),
+                            grade: String(payload.grade),
+                            timestamp: payload.timestamp
+                        })
+                    });
+                    if (!res.ok) throw new Error("Error guardant a Supabase");
+                    if (statusEl) {
+                        statusEl.classList.remove('hidden');
+                        statusEl.innerHTML = `<i data-lucide="cloud-check" class="w-3.5 h-3.5"></i><span>Resultat desat al registre docent</span>`;
+                        lucide.createIcons();
+                    }
+                } catch (error) {
+                    if (statusEl) {
+                        statusEl.classList.remove('hidden');
+                        statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Resultat desat en aquest dispositiu</span>`;
+                        lucide.createIcons();
+                    }
+                }
+                return;
+            }
+
+            // 2. Guardat a Firebase (entorn integrat)
             if (!db || !currentUser) {
-                if (statusEl) statusEl.classList.add('hidden');
+                if (statusEl) {
+                    statusEl.classList.remove('hidden');
+                    statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Resultat desat en aquest dispositiu</span>`;
+                    lucide.createIcons();
+                }
                 return;
             }
             try {
                 const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'student_results');
-                await addDoc(resultsCol, {
-                    ...record,
-                    timestamp: Date.now()
-                });
+                await addDoc(resultsCol, payload);
                 if (statusEl) {
+                    statusEl.classList.remove('hidden');
                     statusEl.innerHTML = `<i data-lucide="cloud-check" class="w-3.5 h-3.5"></i><span>Resultat desat al registre docent</span>`;
                     lucide.createIcons();
                 }
             } catch (error) {
-                console.error("Error desant resultat:", error);
                 if (statusEl) {
-                    statusEl.classList.replace('text-emerald-700', 'text-amber-700');
-                    statusEl.classList.replace('bg-emerald-50', 'bg-amber-50');
-                    statusEl.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i><span>No s'ha pogut desar al núvol</span>`;
+                    statusEl.classList.remove('hidden');
+                    statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Resultat desat en aquest dispositiu</span>`;
                     lucide.createIcons();
                 }
             }
         }
 
         async function clearAllDatabaseRecords() {
-            if (!db || !currentUser) return;
-            try {
-                for (const rec of teacherRecords) {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'student_results', rec.id));
+            localStorage.removeItem(LOCAL_STORAGE_KEY);
+
+            if (isSupabaseConfigured()) {
+                try {
+                    await fetch(`${SUPABASE_URL}/rest/v1/student_results?id=gt.0`, {
+                        method: 'DELETE',
+                        headers: {
+                            'apikey': SUPABASE_ANON_KEY,
+                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                        }
+                    });
+                } catch {
+                    // Ignorem errors de xarxa
                 }
-            } catch (error) {
-                console.error("Error esborrant registres:", error);
+                teacherRecords = [];
+                renderTeacherTable();
+                return;
             }
+
+            if (db && currentUser) {
+                try {
+                    for (const rec of teacherRecords) {
+                        if (rec.id && !String(rec.id).startsWith('local_')) {
+                            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'student_results', rec.id));
+                        }
+                    }
+                } catch {
+                    // Ignorem si les regles de Firestore no permeten esborrar
+                }
+            }
+            teacherRecords = [];
+            renderTeacherTable();
         }
 
         // ==========================================
@@ -3084,11 +3224,16 @@
             els.modalTeacherLogin.classList.add('hidden');
         });
 
-        els.teacherLoginForm.addEventListener('submit', (e) => {
+        els.teacherLoginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (els.teacherPasswordInput.value === 'cA-a6MvUqb6U') {
                 els.modalTeacherLogin.classList.add('hidden');
                 els.confirmClearBox.classList.add('hidden');
+                if (isSupabaseConfigured()) {
+                    await fetchSupabaseResults();
+                } else {
+                    listenToStudentResults();
+                }
                 renderTeacherTable();
                 els.modalTeacherPanel.classList.remove('hidden');
             } else {
