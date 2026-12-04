@@ -128,17 +128,17 @@
                         <i data-lucide="graduation-cap" class="w-8 h-8"></i>
                     </div>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
-                        Identificació de l'alumnat
+                        Accés a l'aula
                     </h2>
                     <p class="text-slate-600 text-sm sm:text-base mb-8 leading-relaxed">
-                        Escriu el teu nom i les inicials dels cognoms per carregar el teu progrés, puntuacions i estrelles.
+                        Introdueix el teu nom i inicials per començar o sincronitzar el teu progrés.
                     </p>
                 </div>
 
                 <form id="login-form" class="max-w-md mx-auto space-y-5">
                     <div>
                         <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-2">
-                            Nom i inicials dels cognoms (ex. Anna R.J.)
+                            Nom, cognom inicial i classe (ex. Joan P. 3F)
                         </label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -147,14 +147,14 @@
                             <input 
                                 type="text" 
                                 id="student-name" 
-                                placeholder="Ex. Anna R.J." 
+                                placeholder="Joan P. 3F" 
                                 required
                                 autocomplete="off"
                                 class="w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
                             >
                         </div>
                         <p id="name-error" class="hidden text-rose-600 text-xs font-medium mt-1.5 flex items-center gap-1">
-                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Si us plau, escriu el teu nom i inicials per entrar.
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Si us plau, escriu el teu usuari per entrar.
                         </p>
                     </div>
 
@@ -171,7 +171,7 @@
                 <!-- Accés ràpid a perfils ja utilitzats en aquest dispositiu -->
                 <div id="saved-profiles-section" class="hidden max-w-md mx-auto mt-8 pt-6 border-t border-slate-100">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 text-center">
-                        Perfils recents en aquest dispositiu
+                        Perfils recents
                     </p>
                     <div id="saved-profiles-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
                 </div>
@@ -708,7 +708,7 @@
     </div>
 
     <footer class="text-center py-4 text-xs text-slate-400">
-        Llenguatge Algebraic · Educació Secundària
+        Llenguatge Algebraic · 3r ESO · Les Marines
     </footer>
 
     <script type="module">
