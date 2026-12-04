@@ -88,16 +88,14 @@
             </div>
             
             <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Perfil fix de l'alumne i mitjana d'estrelles (visible sempre que hi hagi alumne identificat) -->
+                <!-- Perfil fix de l'alumne i mitjana d'estrelles -->
                 <div id="header-student-profile" class="hidden flex items-center gap-2 bg-slate-100/90 border border-slate-200/80 px-3 py-1.5 rounded-full">
                     <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700">
                         <i data-lucide="user-check" class="w-4 h-4 text-indigo-600 shrink-0"></i>
                         <span id="display-student-name" class="max-w-[110px] sm:max-w-[160px] truncate">Alumne/a</span>
                     </div>
                     <span class="text-slate-300">|</span>
-                    <div id="header-stars-container" class="flex items-center gap-1" title="Mitjana d'estrelles dels mòduls completats">
-                        <!-- Estrelles i semiestrelles dinàmiques -->
-                    </div>
+                    <div id="header-stars-container" class="flex items-center gap-1" title="Mitjana d'estrelles dels mòduls completats"></div>
                 </div>
 
                 <!-- Marcador d'encerts durant la pràctica -->
@@ -138,7 +136,7 @@
                 </div>
 
                 <form id="start-form" class="max-w-lg mx-auto space-y-6">
-                    <!-- Bloc d'identificació de l'alumne (Editable només si no hi ha sessió iniciada) -->
+                    <!-- Bloc d'identificació de l'alumne -->
                     <div id="student-login-box">
                         <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-2">
                             Nom i inicials dels cognoms, per exemple Anna R.J.
@@ -161,7 +159,7 @@
                         </p>
                     </div>
 
-                    <!-- Targeta d'alumne identificat (Bloquejada per evitar canvis accidentals) -->
+                    <!-- Targeta d'alumne identificat -->
                     <div id="student-locked-box" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
@@ -190,7 +188,7 @@
                         </div>
                     </div>
 
-                    <!-- Selecció de Mòduls amb estrelles i millor nota -->
+                    <!-- Selecció de Mòduls -->
                     <div>
                         <div class="flex items-center justify-between mb-2.5">
                             <label class="block text-sm font-semibold text-slate-700">
@@ -739,24 +737,18 @@
         }
 
         // ==========================================
-        // 1B. GESTIÓ DE PERFILS, PERSISTÈNCIA I GAMIFICACIÓ (ESTRELLES)
+        // 1B. GESTIÓ DE PERFILS, PERSISTÈNCIA I GAMIFICACIÓ
         // ==========================================
         function normalizeStudentKey(name) {
             return (name || '').trim().toLowerCase().replace(/\s+/g, ' ');
         }
 
         function getAllProfiles() {
-            try {
-                return JSON.parse(localStorage.getItem(PROFILES_STORAGE_KEY) || '{}');
-            } catch {
-                return {};
-            }
+            try { return JSON.parse(localStorage.getItem(PROFILES_STORAGE_KEY) || '{}'); } catch { return {}; }
         }
 
         function saveAllProfiles(profiles) {
-            try {
-                localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(profiles));
-            } catch {}
+            try { localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(profiles)); } catch {}
         }
 
         function getStudentProfile(name) {
@@ -764,17 +756,12 @@
             if (!key) return null;
             const profiles = getAllProfiles();
             if (!profiles[key]) {
-                profiles[key] = {
-                    displayName: name.trim(),
-                    modules: {} // { 1: { bestGrade: 8.5, stars: 4 }, ... }
-                };
+                profiles[key] = { displayName: name.trim(), modules: {} };
                 saveAllProfiles(profiles);
             }
             return profiles[key];
         }
 
-        // Calcula les estrelles segons la nota (0 a 10):
-        // < 3 -> 1 | [3, 5) -> 2 | [5, 7.5) -> 3 | [7.5, 9.5) -> 4 | >= 9.5 -> 5
         function calculateStarsForGrade(grade) {
             const g = parseFloat(grade);
             if (isNaN(g) || g < 3) return 1;
@@ -784,17 +771,13 @@
             return 5;
         }
 
-        // Genera icones SVG d'estrelles (senceres, mitges i buides)
         function renderStarsSVG(rating, sizeClass = 'w-4 h-4') {
-            // Arrodonim al 0.5 més proper per mostrar semiestrelles
             const rounded = Math.round(rating * 2) / 2;
             let html = '<span class="inline-flex items-center gap-0.5">';
             for (let i = 1; i <= 5; i++) {
                 if (rounded >= i) {
-                    // Estrella plena
                     html += `<svg class="${sizeClass} text-amber-400 fill-amber-400 shrink-0" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
                 } else if (rounded >= i - 0.5) {
-                    // Semi-estrella (meitat esquerra groga, meitat dreta gris clar)
                     const gradId = `half-star-${i}-${Math.floor(Math.random() * 100000)}`;
                     html += `<svg class="${sizeClass} shrink-0" viewBox="0 0 24 24">
                         <defs>
@@ -806,7 +789,6 @@
                         <path fill="url(#${gradId})" stroke="#fbbf24" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                     </svg>`;
                 } else {
-                    // Estrella buida
                     html += `<svg class="${sizeClass} text-slate-200 fill-slate-200 shrink-0" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
                 }
             }
@@ -819,9 +801,7 @@
             if (!key) return { isNewRecord: false, bestGrade: newGrade, bestStars: calculateStarsForGrade(newGrade) };
 
             const profiles = getAllProfiles();
-            if (!profiles[key]) {
-                profiles[key] = { displayName: studentName.trim(), modules: {} };
-            }
+            if (!profiles[key]) profiles[key] = { displayName: studentName.trim(), modules: {} };
             profiles[key].displayName = studentName.trim();
 
             const prevData = profiles[key].modules[moduleNum];
@@ -829,15 +809,10 @@
             const newStars = calculateStarsForGrade(numericGrade);
 
             if (!prevData || numericGrade > prevData.bestGrade) {
-                profiles[key].modules[moduleNum] = {
-                    bestGrade: numericGrade,
-                    stars: newStars,
-                    updatedAt: Date.now()
-                };
+                profiles[key].modules[moduleNum] = { bestGrade: numericGrade, stars: newStars, updatedAt: Date.now() };
                 saveAllProfiles(profiles);
                 return { isNewRecord: true, bestGrade: numericGrade, bestStars: newStars };
             }
-
             return { isNewRecord: false, bestGrade: prevData.bestGrade, bestStars: prevData.stars };
         }
 
@@ -862,30 +837,21 @@
             const completedKeys = Object.keys(profile.modules);
             const completedCount = completedKeys.length;
 
-            // 1. Bloquejar caixa d'identificació al menú inicial
             els.studentLoginBox.classList.add('hidden');
             els.studentLockedBox.classList.remove('hidden');
             els.lockedStudentNameText.textContent = profile.displayName;
 
-            // 2. Actualitzar capçalera superior amb nom i mitjana d'estrelles
             els.headerStudentProfile.classList.remove('hidden');
             els.displayStudentName.textContent = profile.displayName;
 
             if (completedCount === 0) {
-                els.headerStarsContainer.innerHTML = `
-                    ${renderStarsSVG(0, 'w-3.5 h-3.5')}
-                    <span class="text-xs font-bold text-slate-400 ml-0.5">—</span>
-                `;
+                els.headerStarsContainer.innerHTML = `${renderStarsSVG(0, 'w-3.5 h-3.5')}<span class="text-xs font-bold text-slate-400 ml-0.5">—</span>`;
             } else {
                 const totalStars = completedKeys.reduce((acc, k) => acc + (profile.modules[k].stars || 0), 0);
                 const avgStars = totalStars / completedCount;
-                els.headerStarsContainer.innerHTML = `
-                    ${renderStarsSVG(avgStars, 'w-3.5 h-3.5')}
-                    <span class="text-xs font-extrabold text-amber-600 ml-0.5">${avgStars.toFixed(1)}</span>
-                `;
+                els.headerStarsContainer.innerHTML = `${renderStarsSVG(avgStars, 'w-3.5 h-3.5')}<span class="text-xs font-extrabold text-amber-600 ml-0.5">${avgStars.toFixed(1)}</span>`;
             }
 
-            // 3. Actualitzar comptador i targetes de cada mòdul
             els.completedModulesCounter.textContent = `${completedCount} / 5 completats`;
 
             for (let m = 1; m <= 5; m++) {
@@ -909,20 +875,13 @@
             if (!isSupabaseConfigured()) return;
             try {
                 const res = await fetch(`${SUPABASE_URL}/rest/v1/student_results?select=*&order=id.desc`, {
-                    headers: {
-                        'apikey': SUPABASE_ANON_KEY,
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-                    }
+                    headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rows = await res.json();
                 teacherRecords = rows.map(r => ({
-                    id: r.id,
-                    studentName: r.student_name,
-                    moduleName: r.module_name,
-                    score: r.score,
-                    totalQuestions: r.total_questions,
-                    grade: r.grade,
+                    id: r.id, studentName: r.student_name, moduleName: r.module_name,
+                    score: r.score, totalQuestions: r.total_questions, grade: r.grade,
                     timestamp: Number(r.timestamp) || Date.now()
                 }));
                 renderTeacherTable();
@@ -967,18 +926,13 @@
                     const res = await fetch(`${SUPABASE_URL}/rest/v1/student_results`, {
                         method: 'POST',
                         headers: {
-                            'apikey': SUPABASE_ANON_KEY,
-                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                            'Content-Type': 'application/json',
-                            'Prefer': 'return=minimal'
+                            'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                            'Content-Type': 'application/json', 'Prefer': 'return=minimal'
                         },
                         body: JSON.stringify({
-                            student_name: payload.studentName,
-                            module_name: payload.moduleName,
-                            score: Number(payload.score),
-                            total_questions: Number(payload.totalQuestions),
-                            grade: String(payload.grade),
-                            timestamp: payload.timestamp
+                            student_name: payload.studentName, module_name: payload.moduleName,
+                            score: Number(payload.score), total_questions: Number(payload.totalQuestions),
+                            grade: String(payload.grade), timestamp: payload.timestamp
                         })
                     });
                     if (!res.ok) throw new Error("Error guardant a Supabase");
@@ -1356,19 +1310,103 @@
             });
         }
 
+        // --- MÒDUL 1: Teoria bàsica ---
         function generateModule1Exercise(tier) {
             if (tier === 1) {
-                const terms = buildPolyFromRandomTerms(randInt(3, 4), randInt(3, 6), Math.random() < 0.3);
+                // 3 preguntes de grau:
+                // Encert 0 -> 1 variable (x)
+                // Encert 1 -> 2 variables (x, y)
+                // Encert 2 -> 3 variables (x, y, z)
+                const stepIdx = state.tierHits[1];
+                const numTerms = randInt(3, 4);
+                const terms = [];
+                const usedSignatures = new Set();
+
+                while (terms.length < numTerms) {
+                    const vars = {};
+                    let deg = 0;
+
+                    if (stepIdx === 0) {
+                        // 1 sola lletra
+                        const d = terms.length === 0 ? randInt(3, 6) : randInt(0, 5);
+                        if (d > 0) vars.x = d;
+                        deg = d;
+                    } else if (stepIdx === 1) {
+                        // 2 lletres (x, y) amb diferents exponents
+                        const pattern = randInt(0, 3);
+                        if (pattern === 0) {
+                            const dx = randInt(1, 4), dy = randInt(1, 3);
+                            vars.x = dx; vars.y = dy; deg = dx + dy;
+                        } else if (pattern === 1) {
+                            const dx = randInt(1, 5);
+                            vars.x = dx; deg = dx;
+                        } else if (pattern === 2) {
+                            const dy = randInt(1, 5);
+                            vars.y = dy; deg = dy;
+                        } else {
+                            deg = 0; // terme independent
+                        }
+                    } else {
+                        // 3 lletres (x, y, z) amb diferents exponents
+                        const pattern = randInt(0, 3);
+                        if (pattern === 0) {
+                            const dx = randInt(1, 3), dy = randInt(1, 3), dz = randInt(1, 3);
+                            vars.x = dx; vars.y = dy; vars.z = dz; deg = dx + dy + dz;
+                        } else if (pattern === 1) {
+                            const dx = randInt(1, 4), dy = randInt(1, 3);
+                            vars.x = dx; vars.y = dy; deg = dx + dy;
+                        } else if (pattern === 2) {
+                            const dy = randInt(1, 3), dz = randInt(1, 4);
+                            vars.y = dy; vars.z = dz; deg = dy + dz;
+                        } else {
+                            const dz = randInt(1, 5);
+                            vars.z = dz; deg = dz;
+                        }
+                    }
+
+                    const sig = getCanonicalVarKey(vars);
+                    if (!usedSignatures.has(sig)) {
+                        usedSignatures.add(sig);
+                        terms.push({ coef: { n: randNonZero(-7, 7), d: 1 }, vars, deg });
+                    }
+                }
+
+                // Assegurem que apareguin totes les variables corresponents al pas (2 o 3 variables)
+                if (stepIdx === 1) {
+                    const hasX = terms.some(t => t.vars.x > 0);
+                    const hasY = terms.some(t => t.vars.y > 0);
+                    if (!hasX) { terms[0].vars.x = randInt(1, 3); terms[0].deg = (terms[0].vars.x || 0) + (terms[0].vars.y || 0); }
+                    if (!hasY) { terms[1].vars.y = randInt(1, 3); terms[1].deg = (terms[1].vars.x || 0) + (terms[1].vars.y || 0); }
+                } else if (stepIdx === 2) {
+                    const hasX = terms.some(t => t.vars.x > 0);
+                    const hasY = terms.some(t => t.vars.y > 0);
+                    const hasZ = terms.some(t => t.vars.z > 0);
+                    if (!hasX) { terms[0].vars.x = randInt(1, 2); terms[0].deg = (terms[0].vars.x || 0) + (terms[0].vars.y || 0) + (terms[0].vars.z || 0); }
+                    if (!hasY) { terms[1].vars.y = randInt(1, 2); terms[1].deg = (terms[1].vars.x || 0) + (terms[1].vars.y || 0) + (terms[1].vars.z || 0); }
+                    if (!hasZ) { terms[2].vars.z = randInt(1, 2); terms[2].deg = (terms[2].vars.x || 0) + (terms[2].vars.y || 0) + (terms[2].vars.z || 0); }
+                }
+
+                terms.sort(() => Math.random() - 0.5);
                 const trueDeg = Math.max(...terms.map(t => t.deg));
                 const targetMap = {};
                 if (trueDeg !== 0) targetMap[getCanonicalVarKey({})] = { coef: { n: trueDeg, d: 1 }, vars: {} };
+
+                const varLabel = stepIdx === 0 ? '1 variable (x)' : (stepIdx === 1 ? '2 variables (x, y)' : '3 variables (x, y, z)');
+                const expExtra = stepIdx === 0
+                    ? `En polinomis d'una sola variable, el grau és l'exponent més gran: ${trueDeg}.`
+                    : `Quan un terme té més d'una variable, el seu grau és la suma dels exponents de les seves lletres. El grau més alt del polinomi és ${trueDeg}.`;
+
                 return {
-                    tier: 1, inputMode: 'numeric', moduleTitle: 'Teoria bàsica: Grau d’un polinomi', hint: 'Bloc 1 · Grau del polinomi',
+                    tier: 1, inputMode: 'numeric',
+                    moduleTitle: 'Teoria bàsica: Grau d’un polinomi',
+                    hint: `Bloc 1 · ${varLabel}`,
                     instruction: 'Indica el grau del següent polinomi:',
                     problemHTML: terms.map((t, i) => renderMonomialHTML(t.coef, t.vars, i === 0)).join(''),
                     problemText: terms.map((t, i) => renderMonomialText(t.coef, t.vars, i === 0)).join(''),
-                    targetTermsMap: targetMap, solutionHTML: String(trueDeg), solutionText: String(trueDeg),
-                    explanation: `El grau d'un polinomi és el més gran dels graus dels seus termes. En aquest cas, el terme de grau més alt té exponent ${trueDeg}.`
+                    targetTermsMap: targetMap,
+                    solutionHTML: String(trueDeg),
+                    solutionText: String(trueDeg),
+                    explanation: expExtra
                 };
             } else if (tier === 2) {
                 const numTerms = randInt(3, 4), hasConst = Math.random() < 0.7, terms = [], usedDegs = [];
@@ -1391,31 +1429,119 @@
                     explanation: constVal === 0 ? `Tots els termes porten la part literal x, per tant el terme independent és 0.` : `El terme independent és el número que no va multiplicat per cap variable: ${constVal}.`
                 };
             } else {
-                const subType = randInt(1, 2), targetMap = {};
-                let problemDesc = '', explanation = '';
-                if (subType === 1) {
-                    const deg = randInt(3, 5), cLead = randNonZero(-6, 6), cConst = randNonZero(-8, 8), cMid = randNonZero(-5, 5), dMid = randInt(1, deg - 1);
-                    [{ coef: { n: cLead, d: 1 }, vars: { x: deg } }, { coef: { n: cMid, d: 1 }, vars: { x: dMid } }, { coef: { n: cConst, d: 1 }, vars: {} }]
-                        .forEach(t => targetMap[getCanonicalVarKey(t.vars)] = t);
-                    problemDesc = `Escriu un polinomi en <span class="text-indigo-300 font-bold">x</span> de grau <span class="text-amber-300 font-bold">${deg}</span>, amb coeficient principal <span class="text-emerald-300 font-bold">${cLead}</span>, terme de grau ${dMid} amb coeficient <span class="text-emerald-300 font-bold">${cMid}</span> i terme independent <span class="text-rose-300 font-bold">${cConst}</span>.`;
-                    explanation = `Ajuntant cada terme amb el seu coeficient i exponent obtenim: ${renderPolyMapText(targetMap)}.`;
+                // Bloc 3 · Construcció algebraica (3 preguntes):
+                // Encert 0 -> Construir un MONOMI a partir de coeficient, variables i grau
+                // Encert 1 -> Construir un POLINOMI només amb el grau i el terme independent (validació flexible)
+                // Encert 2 -> Construir un POLINOMI complet amb tots els coeficients, grau i terme independent
+                const stepIdx = state.tierHits[3];
+                const targetMap = {};
+                let problemDesc = '';
+                let explanation = '';
+
+                if (stepIdx === 0) {
+                    // 1r enunciat: Monomi
+                    const useTwoVars = Math.random() < 0.5;
+                    const coef = randNonZero(-8, 8);
+                    if (!useTwoVars) {
+                        const v = pickRandom(['x', 'y']);
+                        const deg = randInt(2, 6);
+                        const vars = { [v]: deg };
+                        targetMap[getCanonicalVarKey(vars)] = { coef: { n: coef, d: 1 }, vars };
+                        problemDesc = `Escriu un <span class="text-amber-300 font-bold">monomi</span> de grau <span class="text-amber-300 font-bold">${deg}</span> en la variable <span class="text-indigo-300 font-bold">${v}</span> i amb coeficient <span class="text-emerald-300 font-bold">${coef}</span>.`;
+                    } else {
+                        const dx = randInt(1, 3);
+                        const dy = randInt(1, 3);
+                        const vars = { x: dx, y: dy };
+                        targetMap[getCanonicalVarKey(vars)] = { coef: { n: coef, d: 1 }, vars };
+                        problemDesc = `Escriu un <span class="text-amber-300 font-bold">monomi</span> amb coeficient <span class="text-emerald-300 font-bold">${coef}</span>, exponent <span class="text-indigo-300 font-bold">${dx}</span> per a la variable <span class="text-indigo-300 font-bold">x</span> i exponent <span class="text-indigo-300 font-bold">${dy}</span> per a la variable <span class="text-indigo-300 font-bold">y</span>.`;
+                    }
+                    explanation = `Ajuntant el coeficient i la part literal obtenim el monomi: ${renderPolyMapText(targetMap)}.`;
+
+                    return {
+                        tier: 3, inputMode: 'algebra',
+                        moduleTitle: 'Teoria bàsica: Construcció d’un monomi',
+                        hint: 'Bloc 3 (1/3) · Monomi',
+                        instruction: 'Escriu el monomi demanat:',
+                        problemHTML: `<span class="text-base sm:text-xl font-sans font-semibold leading-snug block">${problemDesc}</span>`,
+                        problemText: problemDesc.replace(/<[^>]+>/g, ''),
+                        targetTermsMap: targetMap,
+                        solutionHTML: renderPolyMapHTML(targetMap),
+                        solutionText: renderPolyMapText(targetMap),
+                        explanation
+                    };
+                } else if (stepIdx === 1) {
+                    // 2n enunciat: Polinomi només amb grau i terme independent
+                    const deg = randInt(2, 5);
+                    const cConst = randNonZero(-9, 9);
+                    // Exemple de referència per mostrar si falla
+                    targetMap[getCanonicalVarKey({ x: deg })] = { coef: { n: 1, d: 1 }, vars: { x: deg } };
+                    targetMap[getCanonicalVarKey({})] = { coef: { n: cConst, d: 1 }, vars: {} };
+
+                    problemDesc = `Escriu un <span class="text-amber-300 font-bold">polinomi</span> en <span class="text-indigo-300 font-bold">x</span> de grau <span class="text-amber-300 font-bold">${deg}</span> i terme independent <span class="text-rose-300 font-bold">${cConst}</span>.`;
+                    explanation = `Qualsevol polinomi en x on el terme de grau més alt sigui x${toSup(deg)} (amb coeficient diferent de 0) i el terme independent sigui ${cConst} és vàlid, per exemple: ${renderPolyMapText(targetMap)}.`;
+
+                    return {
+                        tier: 3, inputMode: 'algebra',
+                        moduleTitle: 'Teoria bàsica: Construcció de polinomis',
+                        hint: 'Bloc 3 (2/3) · Grau i terme independent',
+                        instruction: 'Escriu un polinomi que compleixi les condicions:',
+                        problemHTML: `<span class="text-base sm:text-xl font-sans font-semibold leading-snug block">${problemDesc}</span>`,
+                        problemText: problemDesc.replace(/<[^>]+>/g, ''),
+                        targetTermsMap: targetMap,
+                        customValidator: (userMap) => {
+                            const keys = Object.keys(userMap).filter(k => userMap[k].coef.n !== 0);
+                            if (keys.length === 0) return false;
+                            let maxUserDeg = 0;
+                            let userConst = { n: 0, d: 1 };
+                            for (const k of keys) {
+                                const term = userMap[k];
+                                const varNames = Object.keys(term.vars);
+                                // Només es permet la variable x (o terme independent)
+                                if (varNames.some(v => v !== 'x')) return false;
+                                const d = term.vars.x || 0;
+                                if (d > maxUserDeg) maxUserDeg = d;
+                                if (d === 0) userConst = term.coef;
+                            }
+                            return maxUserDeg === deg && fracEquals(userConst, { n: cConst, d: 1 });
+                        },
+                        solutionHTML: `${renderPolyMapHTML(targetMap)} <span class="text-xs font-sans font-normal text-slate-500">(entre d'altres)</span>`,
+                        solutionText: renderPolyMapText(targetMap),
+                        explanation
+                    };
                 } else {
-                    const c3 = randNonZero(-4, 4), c2 = randNonZero(-5, 5), c0 = randNonZero(-7, 7);
-                    [{ coef: { n: c3, d: 1 }, vars: { x: 3 } }, { coef: { n: c2, d: 1 }, vars: { x: 2 } }, { coef: { n: c0, d: 1 }, vars: {} }]
-                        .forEach(t => targetMap[getCanonicalVarKey(t.vars)] = t);
-                    problemDesc = `Construeix un polinomi en <span class="text-indigo-300 font-bold">x</span> de grau <span class="text-amber-300 font-bold">3</span> sense terme de grau 1, amb coeficient de x³ igual a <span class="text-emerald-300 font-bold">${c3}</span>, coeficient de x² igual a <span class="text-emerald-300 font-bold">${c2}</span> i terme independent <span class="text-rose-300 font-bold">${c0}</span>.`;
-                    explanation = `Com que no té terme de grau 1, el polinomi és: ${renderPolyMapText(targetMap)}.`;
+                    // 3r enunciat: Polinomi complet amb coeficients, grau i terme independent
+                    const deg = randInt(3, 5);
+                    const cLead = randNonZero(-6, 6);
+                    const cConst = randNonZero(-8, 8);
+                    const cMid = randNonZero(-5, 5);
+                    const dMid = randInt(1, deg - 1);
+
+                    [
+                        { coef: { n: cLead, d: 1 }, vars: { x: deg } },
+                        { coef: { n: cMid, d: 1 }, vars: { x: dMid } },
+                        { coef: { n: cConst, d: 1 }, vars: {} }
+                    ].forEach(t => targetMap[getCanonicalVarKey(t.vars)] = t);
+
+                    problemDesc = `Escriu un <span class="text-amber-300 font-bold">polinomi</span> en <span class="text-indigo-300 font-bold">x</span> de grau <span class="text-amber-300 font-bold">${deg}</span>, amb coeficient principal <span class="text-emerald-300 font-bold">${cLead}</span>, terme de grau ${dMid} amb coeficient <span class="text-emerald-300 font-bold">${cMid}</span> i terme independent <span class="text-rose-300 font-bold">${cConst}</span>.`;
+                    explanation = `Ajuntant cada terme amb el seu coeficient i exponent obtenim: ${renderPolyMapText(targetMap)}.`;
+
+                    return {
+                        tier: 3, inputMode: 'algebra',
+                        moduleTitle: 'Teoria bàsica: Construcció de polinomis',
+                        hint: 'Bloc 3 (3/3) · Polinomi complet',
+                        instruction: 'Escriu l’expressió algebraica demanada:',
+                        problemHTML: `<span class="text-base sm:text-xl font-sans font-semibold leading-snug block">${problemDesc}</span>`,
+                        problemText: problemDesc.replace(/<[^>]+>/g, ''),
+                        targetTermsMap: targetMap,
+                        solutionHTML: renderPolyMapHTML(targetMap),
+                        solutionText: renderPolyMapText(targetMap),
+                        explanation
+                    };
                 }
-                return {
-                    tier: 3, inputMode: 'algebra', moduleTitle: 'Teoria bàsica: Construcció de polinomis', hint: 'Bloc 3 · Construcció algebraica',
-                    instruction: 'Escriu l’expressió algebraica demanada:',
-                    problemHTML: `<span class="text-base sm:text-xl font-sans font-semibold leading-snug block">${problemDesc}</span>`,
-                    problemText: problemDesc.replace(/<[^>]+>/g, ''),
-                    targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap), explanation
-                };
             }
         }
 
+        // --- MÒDUL 2: Monomis (Suma/Resta) ---
         function generateModule2Exercise(tier) {
             if (tier === 1) {
                 const v = pickRandom(['x', 'y']), exp = randInt(1, 3), vars = { [v]: exp };
@@ -1480,6 +1606,7 @@
             }
         }
 
+        // --- MÒDUL 3: Monomis (Altres operacions) ---
         function generateModule3Exercise(tier) {
             if (tier === 1) {
                 const useTwoVars = Math.random() < 0.5;
@@ -1554,6 +1681,7 @@
             }
         }
 
+        // --- MÒDUL 4: Polinomis Suma/Resta ---
         function generatePolyCoeffMap(maxDeg, allowFractions = false, minNonZero = 2) {
             const map = {};
             for (let d = 0; d <= maxDeg; d++) map[d] = { n: 0, d: 1 };
@@ -1659,6 +1787,7 @@
             }
         }
 
+        // --- MÒDUL 5: Polinomis Multiplicació ---
         function multiplyPolyArrays(poly1, poly2) {
             const resMap = {};
             for (const t1 of poly1) {
@@ -2155,7 +2284,9 @@
             els.btnCheck.classList.add('hidden');
             els.feedbackBox.classList.remove('hidden');
 
-            const isCorrect = areExpressionsEqual(parsed.termsMap, ex.targetTermsMap);
+            const isCorrect = typeof ex.customValidator === 'function'
+                ? ex.customValidator(parsed.termsMap)
+                : areExpressionsEqual(parsed.termsMap, ex.targetTermsMap);
 
             if (isCorrect) {
                 state.score++;
@@ -2197,7 +2328,6 @@
             const formattedGrade = rawGrade.toFixed(1);
             const moduleLabel = getModuleDisplayName(state.selectedModule);
 
-            // Desar la millor nota i calcular estrelles
             const earnedStars = calculateStarsForGrade(rawGrade);
             const recordInfo = saveModuleBestResult(state.studentName, state.selectedModule, formattedGrade);
             refreshStudentDashboardUI();
@@ -2209,7 +2339,6 @@
             els.finalTotal.textContent = `/ ${state.attempts}`;
             els.btnRestartText.textContent = `Repetir ${moduleLabel}`;
 
-            // Mostrar estrelles de l'intent i estat del rècord del mòdul
             els.resultStarsDisplay.innerHTML = renderStarsSVG(earnedStars, 'w-8 h-8');
             if (recordInfo.isNewRecord) {
                 els.resultRecordBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
@@ -2354,7 +2483,6 @@
             });
         });
 
-        // Gestió d'inici de sessió i bloqueig del nom de l'alumne
         els.startForm.addEventListener('submit', (e) => {
             e.preventDefault();
             if (!state.studentName) {
@@ -2372,7 +2500,6 @@
             startNewSession();
         });
 
-        // Canviar d'alumne (amb confirmació)
         els.btnSwitchStudent.addEventListener('click', () => {
             els.switchStudentConfirm.classList.remove('hidden');
         });
@@ -2469,7 +2596,6 @@
             els.confirmClearBox.classList.add('hidden');
         });
 
-        // Recuperar sessió desada en obrir l'app
         const savedActiveStudent = localStorage.getItem(ACTIVE_STUDENT_KEY);
         if (savedActiveStudent) {
             const profile = getStudentProfile(savedActiveStudent);
