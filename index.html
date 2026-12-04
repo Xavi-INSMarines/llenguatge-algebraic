@@ -2565,16 +2565,19 @@
                     explanation: `Ordenant cada monomi a la columna del seu grau i sumant per columnes obtenim: ${coeffMapToPolyText(R, maxDeg)}.`
                 };
             } else if (step === 2) {
-                const P = generatePolyCoeffMap(maxDeg, false, 2), Q = generatePolyCoeffMap(maxDeg, false, 2), R = {};
-                degrees.forEach(d => { R[d] = subFrac(P[d], Q[d]); });
+                const P = generatePolyCoeffMap(maxDeg, false, 2), Q = generatePolyCoeffMap(maxDeg, false, 2), negQ = {}, R = {};
+                degrees.forEach(d => {
+                    negQ[d] = { n: -Q[d].n, d: Q[d].d };
+                    R[d] = subFrac(P[d], Q[d]);
+                });
                 return {
-                    step: 2, isGridExercise: true, degrees, polyLabels: ['P(x)', 'Q(x)'], expectedRows: [P, Q], expectedResultRow: R, opSymbol: '−',
+                    step: 2, isGridExercise: true, degrees, polyLabels: ['P(x)', 'Q(x)'], expectedRows: [P, negQ], expectedResultRow: R, opSymbol: '−',
                     moduleTitle: 'Polinomis: Resta amb graella', hint: `Pas 2 (${subCount}) · Resta de 2 polinomis`,
-                    instruction: 'Col·loca els termes de P(x) i Q(x) a les files i resta (P(x) − Q(x)):',
+                    instruction: 'Col·loca P(x) a la primera fila, −Q(x) (canviant els signes) a la segona i calcula P(x) − Q(x):',
                     problemHTML: `P(x) = ${coeffMapToPolyHTML(P, maxDeg)}<br>Q(x) = ${coeffMapToPolyHTML(Q, maxDeg)}`,
                     problemText: `P(x) = ${coeffMapToPolyText(P, maxDeg)} ; Q(x) = ${coeffMapToPolyText(Q, maxDeg)}`,
                     targetTermsMap: coeffMapToTargetTermsMap(R, maxDeg), solutionHTML: coeffMapToPolyHTML(R, maxDeg), solutionText: coeffMapToPolyText(R, maxDeg),
-                    explanation: `Restar Q(x) equival a canviar el signe de tots els seus termes abans de sumar-los a P(x): ${coeffMapToPolyText(R, maxDeg)}.`
+                    explanation: `Restar Q(x) equival a escriure l'oposat −Q(x) canviant el signe de tots els seus termes i sumar-los a P(x): ${coeffMapToPolyText(R, maxDeg)}.`
                 };
             } else if (step === 3) {
                 const P = generatePolyCoeffMap(maxDeg, true, 2), Q = generatePolyCoeffMap(maxDeg, true, 2), R = {};
