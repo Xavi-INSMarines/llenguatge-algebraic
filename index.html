@@ -224,7 +224,7 @@
                         </div>
 
                         <p class="text-[11px] text-slate-600 bg-white/80 border border-slate-200/70 rounded-xl px-3 py-1.5 mb-3 leading-snug">
-                            <strong class="text-amber-700">Nota important:</strong> Aquests punts <strong>no són la nota de l'activitat</strong>; serveixen per competir amb els companys segons la teva precisió (encerts i intents) a cada mòdul. Premis: +1 punt (1r), +0,5 punts (2n), +0,25 punts (3r)
+                            <strong class="text-amber-700">Nota important:</strong> Aquests punts <strong>no són la nota de l'activitat</strong> (la nota conserva el teu millor resultat); serveixen per competir segons els teus <strong>encerts totals vs. intents totals acumulats</strong>. Premis: +1 punt (1r), +0,5 punts (2n), +0,25 punts (3r)
                         </p>
 
                         <div id="leaderboard-list" class="space-y-1.5">
@@ -1071,38 +1071,50 @@
                 if (!key) return;
 
                 const modNum = parseModuleNumberFromName(rec.moduleName) || 0;
-                const pts = calculateAttemptPoints(rec.score, rec.totalQuestions);
+                const hits = Number(rec.score) || 0;
+                const attempts = Number(rec.totalQuestions) || 0;
                 const ts = Number(rec.timestamp) || Date.now();
 
                 if (!byStudent[key]) {
                     byStudent[key] = {
                         key,
                         displayName: rawName,
-                        bestByModule: {},
-                        latestTimestamp: ts
+                        totalHits: 0,
+                        totalAttempts: 0,
+                        modulesSet: new Set(),
+                        latestTimestamp: ts,
+                        lastGainTimestamp: ts
                     };
                 }
+
                 if (ts >= byStudent[key].latestTimestamp) {
                     byStudent[key].displayName = rawName;
                     byStudent[key].latestTimestamp = ts;
                 }
 
-                const prev = byStudent[key].bestByModule[modNum];
-                if (!prev || pts > prev.points || (pts === prev.points && ts < prev.timestamp)) {
-                    byStudent[key].bestByModule[modNum] = { points: pts, timestamp: ts };
+                if (modNum > 0) {
+                    byStudent[key].modulesSet.add(modNum);
+                }
+
+                if (hits > 0 || attempts > 0) {
+                    byStudent[key].totalHits += hits;
+                    byStudent[key].totalAttempts += Math.max(attempts, hits);
+                    if (ts > byStudent[key].lastGainTimestamp) {
+                        byStudent[key].lastGainTimestamp = ts;
+                    }
                 }
             });
 
             const ranking = Object.values(byStudent).map(st => {
-                const modEntries = Object.values(st.bestByModule);
-                const totalPoints = modEntries.reduce((sum, m) => sum + m.points, 0);
-                const achievedAt = modEntries.length > 0 ? Math.max(...modEntries.map(m => m.timestamp)) : st.latestTimestamp;
+                const totalPoints = calculateAttemptPoints(st.totalHits, st.totalAttempts);
                 return {
                     key: st.key,
                     displayName: st.displayName,
                     totalPoints,
-                    modulesCount: Object.keys(st.bestByModule).length,
-                    achievedAt
+                    totalHits: st.totalHits,
+                    totalAttempts: st.totalAttempts,
+                    modulesCount: st.modulesSet.size,
+                    achievedAt: st.lastGainTimestamp
                 };
             });
 
@@ -1151,7 +1163,7 @@
                                 <span class="block text-xs sm:text-sm font-bold text-slate-800 truncate">
                                     ${entry.displayName} ${isMe ? '<span class="text-[10px] font-extrabold text-indigo-600">(Tu)</span>' : ''}
                                 </span>
-                                <span class="block text-[10px] text-slate-500">${entry.modulesCount}/5 mòduls puntuats</span>
+                                <span class="block text-[10px] text-slate-500">${entry.modulesCount}/5 mòduls · ${entry.totalHits}/${entry.totalAttempts} encerts</span>
                             </div>
                         </div>
                         <span class="font-mono font-extrabold text-xs sm:text-sm text-indigo-700 shrink-0">
@@ -3158,7 +3170,7 @@
             els.finalHits.textContent = state.score;
             els.finalTotal.textContent = `/ ${state.attempts}`;
             els.btnRestartText.textContent = `Repetir ${moduleLabel}`;
-            els.resultCompetitionPoints.textContent = `Puntuació competició: ${attemptPoints.toLocaleString('ca-ES')} pts (no és la nota)`;
+            els.resultCompetitionPoints.textContent = `Puntuació d'aquesta sessió: ${attemptPoints.toLocaleString('ca-ES')} pts (s'acumula al rànquing)`;
 
             els.resultStarsDisplay.innerHTML = renderStarsSVG(earnedStars, 'w-8 h-8');
             if (recordInfo.isNewRecord) {
@@ -3174,7 +3186,7 @@
             } else if (rawGrade >= 7.5) {
                 els.resultMotivation.textContent = 'Molt bona feina! Has superat el mòdul amb 4 estrelles.';
             } else {
-                els.resultMotivation.textContent = 'Mòdul completat! Pots repetir-lo per millorar la teva nota i aconseguir més punts al Top 3.';
+                els.resultMotivation.textContent = 'Mòdul completat! Pots repetir-lo per millorar la teva nota o sumar més encerts al Top 3.';
             }
 
             els.summaryList.innerHTML = state.history.map((item, idx) => `
