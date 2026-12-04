@@ -338,16 +338,16 @@
                         </div>
                     </div>
                     <div id="mod4-pills-grid" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px] font-semibold text-center">
-                        <div id="m4-pill-1" class="py-1 px-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">1. Suma</div>
-                        <div id="m4-pill-2" class="py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200">2. Resta</div>
-                        <div id="m4-pill-3" class="py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200">3. Suma fracció</div>
-                        <div id="m4-pill-4" class="py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200">4. Suma 3 fraccions</div>
+                        <div id="m4-pill-1" class="py-1 px-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">1. Suma (0/2)</div>
+                        <div id="m4-pill-2" class="py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200">2. Resta (0/2)</div>
+                        <div id="m4-pill-3" class="py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200">3. Fraccions (0/2)</div>
+                        <div id="m4-pill-4" class="py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200">4. 3 fraccions (0/1)</div>
                     </div>
                     <div id="mod5-pills-grid" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px] font-semibold text-center">
-                        <div id="m5-pill-1" class="py-1 px-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">1. Monomi · Pol.</div>
-                        <div id="m5-pill-2" class="py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200">2. 2 variables</div>
-                        <div id="m5-pill-3" class="py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200">3. Binomi · Binomi</div>
-                        <div id="m5-pill-4" class="py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200">4. Amb fracció</div>
+                        <div id="m5-pill-1" class="py-1 px-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">1. Mon·Pol (0/2)</div>
+                        <div id="m5-pill-2" class="py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200">2. 2 var. (0/2)</div>
+                        <div id="m5-pill-3" class="py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200">3. Bin·Bin (0/2)</div>
+                        <div id="m5-pill-4" class="py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200">4. Fracció (0/1)</div>
                     </div>
                 </div>
 
@@ -782,7 +782,6 @@
                 profiles[key].displayName = name.trim();
             }
 
-            // Reconstruir/sincronitzar també amb l'historial local de resultats per si s'havia esborrat el perfil
             const localRecs = getLocalRecords();
             localRecs.forEach(rec => {
                 if (normalizeStudentKey(rec.studentName) === key) {
@@ -805,7 +804,6 @@
             return profiles[key];
         }
 
-        // Sincronitza el perfil amb el núvol (Supabase) en entrar
         async function syncStudentProfileWithSupabase(studentName) {
             if (!isSupabaseConfigured() || !studentName) return;
             const key = normalizeStudentKey(studentName);
@@ -950,7 +948,6 @@
             const completedKeys = Object.keys(profile.modules);
             const completedCount = completedKeys.length;
 
-            // 1. Capçalera superior amb nom i mitjana d'estrelles
             els.headerStudentProfile.classList.remove('hidden');
             els.displayStudentName.textContent = profile.displayName;
             els.dashboardStudentName.textContent = profile.displayName;
@@ -967,7 +964,6 @@
             }
             els.headerStarsContainer.innerHTML = starsSummaryHTML;
 
-            // 2. Comptador i targetes de cada mòdul
             els.completedModulesCounter.textContent = `${completedCount} / 5 completats`;
 
             for (let m = 1; m <= 5; m++) {
@@ -1007,7 +1003,6 @@
             refreshStudentDashboardUI();
             lucide.createIcons();
 
-            // Sincronitza en segon pla amb Supabase per recuperar notes d'altres sessions
             syncStudentProfileWithSupabase(state.studentName);
         }
 
@@ -1158,8 +1153,10 @@
             attempts: 0,
             tierHits: { 1: 0, 2: 0, 3: 0 },
             tierTargets: { 1: 3, 2: 4, 3: 3 },
-            mod4Step: 1,
-            mod5Step: 1,
+            mod4Hits: { 1: 0, 2: 0, 3: 0, 4: 0 },
+            mod4Targets: { 1: 2, 2: 2, 3: 2, 4: 1 },
+            mod5Hits: { 1: 0, 2: 0, 3: 0, 4: 0 },
+            mod5Targets: { 1: 2, 2: 2, 3: 2, 4: 1 },
             currentExercise: null,
             rawExpression: '',
             exponentMode: false,
@@ -1277,6 +1274,7 @@
         function addFrac(f1, f2) { return simplifyFrac(f1.n * f2.d + f2.n * f1.d, f1.d * f2.d); }
         function subFrac(f1, f2) { return simplifyFrac(f1.n * f2.d - f2.n * f1.d, f1.d * f2.d); }
         function mulFrac(f1, f2) { return simplifyFrac(f1.n * f2.n, f1.d * f2.d); }
+        function divFrac(f1, f2) { return simplifyFrac(f1.n * f2.d, f1.d * f2.n); }
         function fracEquals(f1, f2) {
             const s1 = simplifyFrac(f1.n, f1.d), s2 = simplifyFrac(f2.n, f2.d);
             return s1.n === s2.n && s1.d === s2.d;
@@ -1445,6 +1443,20 @@
             if (state.tierHits[1] < state.tierTargets[1]) return 1;
             if (state.tierHits[2] < state.tierTargets[2]) return 2;
             return 3;
+        }
+
+        function getActiveMod4Step() {
+            for (let s = 1; s <= 4; s++) {
+                if (state.mod4Hits[s] < state.mod4Targets[s]) return s;
+            }
+            return 4;
+        }
+
+        function getActiveMod5Step() {
+            for (let s = 1; s <= 4; s++) {
+                if (state.mod5Hits[s] < state.mod5Targets[s]) return s;
+            }
+            return 4;
         }
 
         // ==========================================
@@ -1728,82 +1740,217 @@
             }
         }
 
-        // --- MÒDUL 3: Monomis (Altres operacions) ---
+        // --- MÒDUL 3: Monomis (Productes, Divisions i Potències) ---
         function generateModule3Exercise(tier) {
             if (tier === 1) {
-                const useTwoVars = Math.random() < 0.5;
-                const vars1 = useTwoVars ? { x: randInt(1, 3), y: randInt(1, 2) } : { x: randInt(1, 4) };
-                const vars2 = useTwoVars ? { x: randInt(1, 3), y: randInt(1, 2) } : { x: randInt(1, 4) };
-                const c1 = randNonZero(-5, 6), c2 = randNonZero(-5, 6);
-                const resVars = { ...vars1 };
-                Object.keys(vars2).forEach(k => resVars[k] = (resVars[k] || 0) + vars2[k]);
-                const targetMap = { [getCanonicalVarKey(resVars)]: { coef: { n: c1 * c2, d: 1 }, vars: resVars } };
-                const p1 = c1 < 0 ? `(${renderMonomialHTML({ n: c1, d: 1 }, vars1, true)})` : renderMonomialHTML({ n: c1, d: 1 }, vars1, true);
-                const p2 = c2 < 0 ? `(${renderMonomialHTML({ n: c2, d: 1 }, vars2, true)})` : renderMonomialHTML({ n: c2, d: 1 }, vars2, true);
-                return {
-                    tier: 1, inputMode: 'algebra', moduleTitle: 'Monomis: Multiplicació', hint: 'Bloc 1 · Producte de monomis',
-                    instruction: 'Multiplica els monomis següents:', problemHTML: `${p1} · ${p2}`,
-                    problemText: `(${renderMonomialText({ n: c1, d: 1 }, vars1, true)}) · (${renderMonomialText({ n: c2, d: 1 }, vars2, true)})`,
-                    targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
-                    explanation: `Multipliquem els coeficients (${c1} · ${c2} = ${c1 * c2}) i sumem els exponents de les mateixes lletres.`
-                };
-            } else if (tier === 2) {
-                const exp2X = randInt(1, 3), exp1X = exp2X + randInt(1, 3);
-                const useY = Math.random() < 0.5, exp2Y = useY ? randInt(1, 2) : 0, exp1Y = useY ? exp2Y + randInt(0, 2) : 0;
-                const vars1 = { x: exp1X }, vars2 = { x: exp2X };
-                if (exp1Y > 0) vars1.y = exp1Y;
-                if (exp2Y > 0) vars2.y = exp2Y;
-                let c1, c2;
-                if (Math.random() < 0.4) {
-                    c2 = pickRandom([2, 3, 4, -2, -3]); c1 = randNonZero(-7, 7);
-                    if (c1 % c2 === 0) c1 += 1;
+                // 4 productes:
+                // 0: 1 variable per 1 mateixa variable
+                // 1: nombre per monomi de 2 o 3 variables
+                // 2: monomi de 2 variables per monomi de 2 variables
+                // 3: monomi amb fracció i diverses lletres per un altre amb fracció i diverses lletres
+                const stepIdx = state.tierHits[1];
+
+                if (stepIdx === 0) {
+                    const v = pickRandom(['x', 'y', 'z']);
+                    const vars1 = { [v]: randInt(1, 4) }, vars2 = { [v]: randInt(1, 4) };
+                    const c1 = randNonZero(-6, 7), c2 = randNonZero(-6, 7);
+                    const resVars = { [v]: vars1[v] + vars2[v] };
+                    const targetMap = { [getCanonicalVarKey(resVars)]: { coef: { n: c1 * c2, d: 1 }, vars: resVars } };
+                    const p1 = c1 < 0 ? `(${renderMonomialHTML({ n: c1, d: 1 }, vars1, true)})` : renderMonomialHTML({ n: c1, d: 1 }, vars1, true);
+                    const p2 = c2 < 0 ? `(${renderMonomialHTML({ n: c2, d: 1 }, vars2, true)})` : renderMonomialHTML({ n: c2, d: 1 }, vars2, true);
+                    return {
+                        tier: 1, inputMode: 'algebra', moduleTitle: 'Monomis: Multiplicació (1/4)', hint: 'Bloc 1 · 1 variable',
+                        instruction: 'Multiplica els dos monomis de la mateixa variable:', problemHTML: `${p1} · ${p2}`,
+                        problemText: `(${renderMonomialText({ n: c1, d: 1 }, vars1, true)}) · (${renderMonomialText({ n: c2, d: 1 }, vars2, true)})`,
+                        targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
+                        explanation: `Multipliquem els coeficients (${c1} · ${c2} = ${c1 * c2}) i sumem els exponents de ${v}: ${vars1[v]} + ${vars2[v]} = ${resVars[v]}.`
+                    };
+                } else if (stepIdx === 1) {
+                    const num = randNonZero(-6, 7);
+                    const useThree = Math.random() < 0.5;
+                    const vars2 = useThree ? { x: randInt(1, 3), y: randInt(1, 2), z: randInt(1, 2) } : { x: randInt(1, 3), y: randInt(1, 3) };
+                    const c2 = randNonZero(-5, 6);
+                    const targetMap = { [getCanonicalVarKey(vars2)]: { coef: { n: num * c2, d: 1 }, vars: vars2 } };
+                    const p1 = num < 0 ? `(${num})` : `${num}`;
+                    const p2 = c2 < 0 ? `(${renderMonomialHTML({ n: c2, d: 1 }, vars2, true)})` : renderMonomialHTML({ n: c2, d: 1 }, vars2, true);
+                    return {
+                        tier: 1, inputMode: 'algebra', moduleTitle: 'Monomis: Multiplicació (2/4)', hint: `Bloc 1 · Nombre per ${useThree ? '3' : '2'} variables`,
+                        instruction: 'Multiplica el nombre pel monomi:', problemHTML: `${p1} · ${p2}`,
+                        problemText: `${p1} · (${renderMonomialText({ n: c2, d: 1 }, vars2, true)})`,
+                        targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
+                        explanation: `Multipliquem el nombre (${num}) pel coeficient (${c2}) = ${num * c2} i mantenim la part literal intacta.`
+                    };
+                } else if (stepIdx === 2) {
+                    const vars1 = { x: randInt(1, 3), y: randInt(1, 3) };
+                    const vars2 = { x: randInt(1, 3), y: randInt(1, 3) };
+                    const c1 = randNonZero(-5, 6), c2 = randNonZero(-5, 6);
+                    const resVars = { x: vars1.x + vars2.x, y: vars1.y + vars2.y };
+                    const targetMap = { [getCanonicalVarKey(resVars)]: { coef: { n: c1 * c2, d: 1 }, vars: resVars } };
+                    const p1 = c1 < 0 ? `(${renderMonomialHTML({ n: c1, d: 1 }, vars1, true)})` : renderMonomialHTML({ n: c1, d: 1 }, vars1, true);
+                    const p2 = c2 < 0 ? `(${renderMonomialHTML({ n: c2, d: 1 }, vars2, true)})` : renderMonomialHTML({ n: c2, d: 1 }, vars2, true);
+                    return {
+                        tier: 1, inputMode: 'algebra', moduleTitle: 'Monomis: Multiplicació (3/4)', hint: 'Bloc 1 · Dues variables',
+                        instruction: 'Multiplica els dos monomis de dues variables:', problemHTML: `${p1} · ${p2}`,
+                        problemText: `(${renderMonomialText({ n: c1, d: 1 }, vars1, true)}) · (${renderMonomialText({ n: c2, d: 1 }, vars2, true)})`,
+                        targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
+                        explanation: `Multipliquem els coeficients (${c1} · ${c2} = ${c1 * c2}) i sumem per separat els exponents de x i de y.`
+                    };
                 } else {
-                    c2 = randNonZero(-5, 5); c1 = c2 * randNonZero(-5, 5);
+                    const f1 = simplifyFrac(randNonZero(-4, 4), pickRandom([2, 3, 5]));
+                    const f2 = simplifyFrac(randNonZero(-4, 4), pickRandom([2, 3, 4]));
+                    if (f1.d === 1) f1.d = 3;
+                    if (f2.d === 1) f2.d = 2;
+                    const vars1 = { x: randInt(1, 2), y: randInt(1, 2) };
+                    const vars2 = Math.random() < 0.5 ? { x: randInt(1, 2), z: randInt(1, 2) } : { y: randInt(1, 2), z: randInt(1, 2) };
+                    const resVars = { ...vars1 };
+                    Object.keys(vars2).forEach(k => resVars[k] = (resVars[k] || 0) + vars2[k]);
+                    const targetMap = { [getCanonicalVarKey(resVars)]: { coef: mulFrac(f1, f2), vars: resVars } };
+                    return {
+                        tier: 1, inputMode: 'algebra', moduleTitle: 'Monomis: Multiplicació (4/4)', hint: 'Bloc 1 · Fraccions i diverses lletres',
+                        instruction: 'Multiplica i simplifica el resultat:',
+                        problemHTML: `(${renderMonomialHTML(f1, vars1, true)}) · (${renderMonomialHTML(f2, vars2, true)})`,
+                        problemText: `(${renderMonomialText(f1, vars1, true)}) · (${renderMonomialText(f2, vars2, true)})`,
+                        targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
+                        explanation: `Multipliquem les fraccions (${f1.n}/${f1.d} · ${f2.n}/${f2.d}) simplificant-les, i sumem els exponents de cada lletra.`
+                    };
                 }
-                const resVars = {};
-                if (exp1X - exp2X > 0) resVars.x = exp1X - exp2X;
-                if (exp1Y - exp2Y > 0) resVars.y = exp1Y - exp2Y;
-                const targetMap = { [getCanonicalVarKey(resVars)]: { coef: simplifyFrac(c1, c2), vars: resVars } };
-                return {
-                    tier: 2, inputMode: 'algebra', moduleTitle: 'Monomis: Divisió', hint: 'Bloc 2 · Quocient de monomis',
-                    instruction: 'Divideix i simplifica els monomis:',
-                    problemHTML: `<span class="frac-box text-2xl sm:text-3xl"><span class="frac-num">${renderMonomialHTML({ n: c1, d: 1 }, vars1, true)}</span><span class="frac-den">${renderMonomialHTML({ n: c2, d: 1 }, vars2, true)}</span></span>`,
-                    problemText: `(${renderMonomialText({ n: c1, d: 1 }, vars1, true)}) / (${renderMonomialText({ n: c2, d: 1 }, vars2, true)})`,
-                    targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
-                    explanation: `Dividim o simplifiquem els coeficients (${c1}/${c2}) i restem els exponents de cada variable.`
-                };
+            } else if (tier === 2) {
+                // 4 divisions (mateixa estructura que productes):
+                // 0: 1 variable per 1 mateixa variable
+                // 1: nombre per monomi (o monomi de 2-3 variables entre un nombre)
+                // 2: monomi de 2 variables per monomi de 2 variables
+                // 3: monomi amb fracció i diverses lletres per un altre amb fracció i diverses lletres
+                const stepIdx = state.tierHits[2];
+
+                if (stepIdx === 0) {
+                    const v = pickRandom(['x', 'y', 'z']);
+                    const exp2 = randInt(1, 3), exp1 = exp2 + randInt(1, 3);
+                    const vars1 = { [v]: exp1 }, vars2 = { [v]: exp2 };
+                    const c2 = randNonZero(-5, 5), c1 = c2 * randNonZero(-5, 5);
+                    const resVars = { [v]: exp1 - exp2 };
+                    const targetMap = { [getCanonicalVarKey(resVars)]: { coef: simplifyFrac(c1, c2), vars: resVars } };
+                    return {
+                        tier: 2, inputMode: 'algebra', moduleTitle: 'Monomis: Divisió (1/4)', hint: 'Bloc 2 · 1 variable',
+                        instruction: 'Divideix els dos monomis de la mateixa variable:',
+                        problemHTML: `<span class="frac-box text-2xl sm:text-3xl"><span class="frac-num">${renderMonomialHTML({ n: c1, d: 1 }, vars1, true)}</span><span class="frac-den">${renderMonomialHTML({ n: c2, d: 1 }, vars2, true)}</span></span>`,
+                        problemText: `(${renderMonomialText({ n: c1, d: 1 }, vars1, true)}) / (${renderMonomialText({ n: c2, d: 1 }, vars2, true)})`,
+                        targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
+                        explanation: `Dividim els coeficients (${c1} / ${c2} = ${c1 / c2}) i restem els exponents de ${v}: ${exp1} − ${exp2} = ${exp1 - exp2}.`
+                    };
+                } else if (stepIdx === 1) {
+                    const useThree = Math.random() < 0.5;
+                    const vars1 = useThree ? { x: randInt(1, 3), y: randInt(1, 2), z: randInt(1, 2) } : { x: randInt(1, 3), y: randInt(1, 3) };
+                    const num = randNonZero(-5, 5);
+                    const c1 = num * randNonZero(-5, 5);
+                    const targetMap = { [getCanonicalVarKey(vars1)]: { coef: simplifyFrac(c1, num), vars: vars1 } };
+                    return {
+                        tier: 2, inputMode: 'algebra', moduleTitle: 'Monomis: Divisió (2/4)', hint: `Bloc 2 · ${useThree ? '3' : '2'} variables entre nombre`,
+                        instruction: 'Divideix el monomi pel nombre:',
+                        problemHTML: `<span class="frac-box text-2xl sm:text-3xl"><span class="frac-num">${renderMonomialHTML({ n: c1, d: 1 }, vars1, true)}</span><span class="frac-den">${num}</span></span>`,
+                        problemText: `(${renderMonomialText({ n: c1, d: 1 }, vars1, true)}) / (${num})`,
+                        targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
+                        explanation: `Dividim el coeficient (${c1}) entre ${num} = ${c1 / num} i conservem totes les variables amb els seus exponents.`
+                    };
+                } else if (stepIdx === 2) {
+                    const exp2X = randInt(1, 2), exp1X = exp2X + randInt(1, 3);
+                    const exp2Y = randInt(1, 2), exp1Y = exp2Y + randInt(0, 2);
+                    const vars1 = { x: exp1X, y: exp1Y }, vars2 = { x: exp2X, y: exp2Y };
+                    const c2 = randNonZero(-5, 5), c1 = c2 * randNonZero(-4, 5);
+                    const resVars = {};
+                    if (exp1X - exp2X > 0) resVars.x = exp1X - exp2X;
+                    if (exp1Y - exp2Y > 0) resVars.y = exp1Y - exp2Y;
+                    const targetMap = { [getCanonicalVarKey(resVars)]: { coef: simplifyFrac(c1, c2), vars: resVars } };
+                    return {
+                        tier: 2, inputMode: 'algebra', moduleTitle: 'Monomis: Divisió (3/4)', hint: 'Bloc 2 · Dues variables',
+                        instruction: 'Divideix i simplifica els monomis de dues variables:',
+                        problemHTML: `<span class="frac-box text-2xl sm:text-3xl"><span class="frac-num">${renderMonomialHTML({ n: c1, d: 1 }, vars1, true)}</span><span class="frac-den">${renderMonomialHTML({ n: c2, d: 1 }, vars2, true)}</span></span>`,
+                        problemText: `(${renderMonomialText({ n: c1, d: 1 }, vars1, true)}) / (${renderMonomialText({ n: c2, d: 1 }, vars2, true)})`,
+                        targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
+                        explanation: `Dividim els coeficients (${c1} / ${c2}) i restem els exponents de x (${exp1X}−${exp2X}) i de y (${exp1Y}−${exp2Y}).`
+                    };
+                } else {
+                    const f1 = simplifyFrac(randNonZero(-4, 4), pickRandom([2, 3, 5]));
+                    const f2 = simplifyFrac(randNonZero(-4, 4), pickRandom([2, 3, 4]));
+                    if (f1.d === 1) f1.d = 2;
+                    if (f2.d === 1) f2.d = 3;
+                    const exp2X = randInt(1, 2), exp1X = exp2X + randInt(1, 2);
+                    const exp2Y = randInt(1, 2), exp1Y = exp2Y + randInt(0, 2);
+                    const vars1 = { x: exp1X, y: exp1Y, z: randInt(1, 2) };
+                    const vars2 = { x: exp2X, y: exp2Y };
+                    const resVars = { z: vars1.z };
+                    if (exp1X - exp2X > 0) resVars.x = exp1X - exp2X;
+                    if (exp1Y - exp2Y > 0) resVars.y = exp1Y - exp2Y;
+                    const targetMap = { [getCanonicalVarKey(resVars)]: { coef: divFrac(f1, f2), vars: resVars } };
+                    return {
+                        tier: 2, inputMode: 'algebra', moduleTitle: 'Monomis: Divisió (4/4)', hint: 'Bloc 2 · Fraccions i diverses lletres',
+                        instruction: 'Divideix els monomis amb fraccions i simplifica:',
+                        problemHTML: `(${renderMonomialHTML(f1, vars1, true)}) : (${renderMonomialHTML(f2, vars2, true)})`,
+                        problemText: `(${renderMonomialText(f1, vars1, true)}) : (${renderMonomialText(f2, vars2, true)})`,
+                        targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
+                        explanation: `Dividim les fraccions multiplicant en creu (${f1.n}/${f1.d} : ${f2.n}/${f2.d}) i restem els exponents de les lletres comunes.`
+                    };
+                }
             } else {
-                if (Math.random() < 0.65) {
-                    const exp = randInt(2, 3), c = randNonZero(-4, 4), vx = randInt(1, 3), vy = Math.random() < 0.5 ? randInt(1, 2) : 0;
-                    const vars = { x: vx }; if (vy > 0) vars.y = vy;
-                    const resVars = { x: vx * exp }; if (vy > 0) resVars.y = vy * exp;
+                // 3 potències:
+                // 0: 1 lletra
+                // 1: 2 o 3 lletres
+                // 2: signes negatius (coeficients baixos per no obtenir números molt alts)
+                const stepIdx = state.tierHits[3];
+
+                if (stepIdx === 0) {
+                    const exp = randInt(2, 3);
+                    const c = exp === 3 ? randInt(2, 3) : randInt(2, 5);
+                    const v = pickRandom(['x', 'y', 'z']);
+                    const vx = randInt(1, 4);
+                    const vars = { [v]: vx };
+                    const resVars = { [v]: vx * exp };
                     const targetMap = { [getCanonicalVarKey(resVars)]: { coef: { n: Math.pow(c, exp), d: 1 }, vars: resVars } };
                     return {
-                        tier: 3, inputMode: 'algebra', moduleTitle: 'Monomis: Potència d’un monomi', hint: 'Bloc 3 · Potències i combinades',
+                        tier: 3, inputMode: 'algebra', moduleTitle: 'Monomis: Potència (1/3)', hint: 'Bloc 3 · Una lletra',
                         instruction: 'Calcula la potència del monomi:',
                         problemHTML: `(${renderMonomialHTML({ n: c, d: 1 }, vars, true)})<sup>${exp}</sup>`,
                         problemText: `(${renderMonomialText({ n: c, d: 1 }, vars, true)})^${exp}`,
                         targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
-                        explanation: `Elevem el coeficient (${c}) a ${exp} (= ${Math.pow(c, exp)}) i multipliquem cada exponent per ${exp}.`
+                        explanation: `Elevem el coeficient ${c} a ${exp} (= ${Math.pow(c, exp)}) i multipliquem l'exponent de ${v} per ${exp} (${vx} · ${exp} = ${vx * exp}).`
+                    };
+                } else if (stepIdx === 1) {
+                    const exp = randInt(2, 3);
+                    const c = exp === 3 ? randInt(2, 3) : randInt(2, 4);
+                    const useThree = Math.random() < 0.5;
+                    const vars = useThree ? { x: randInt(1, 2), y: randInt(1, 2), z: randInt(1, 2) } : { x: randInt(1, 3), y: randInt(1, 3) };
+                    const resVars = {};
+                    Object.keys(vars).forEach(k => resVars[k] = vars[k] * exp);
+                    const targetMap = { [getCanonicalVarKey(resVars)]: { coef: { n: Math.pow(c, exp), d: 1 }, vars: resVars } };
+                    return {
+                        tier: 3, inputMode: 'algebra', moduleTitle: 'Monomis: Potència (2/3)', hint: `Bloc 3 · ${useThree ? 'Tres' : 'Dues'} lletres`,
+                        instruction: 'Calcula la potència del monomi de diverses variables:',
+                        problemHTML: `(${renderMonomialHTML({ n: c, d: 1 }, vars, true)})<sup>${exp}</sup>`,
+                        problemText: `(${renderMonomialText({ n: c, d: 1 }, vars, true)})^${exp}`,
+                        targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
+                        explanation: `Elevem el coeficient (${c}) a ${exp} i multipliquem l'exponent de cadascuna de les variables per ${exp}.`
                     };
                 } else {
-                    const f1 = simplifyFrac(randNonZero(-4, 4), pickRandom([2, 3])), f2 = simplifyFrac(randNonZero(-4, 4), pickRandom([2, 5]));
-                    const v1 = { x: randInt(1, 2), y: 1 }, v2 = { x: randInt(1, 2) };
-                    const resVars = { x: v1.x + v2.x, y: 1 };
-                    const targetMap = { [getCanonicalVarKey(resVars)]: { coef: mulFrac(f1, f2), vars: resVars } };
+                    const exp = randInt(2, 3);
+                    // Coeficients negatius baixos (-3, -2) per no obtenir xifres molt altes
+                    const c = pickRandom([-3, -2]);
+                    const vars = Math.random() < 0.5 ? { x: randInt(1, 3), y: randInt(1, 2) } : { x: randInt(1, 3) };
+                    const resVars = {};
+                    Object.keys(vars).forEach(k => resVars[k] = vars[k] * exp);
+                    const targetMap = { [getCanonicalVarKey(resVars)]: { coef: { n: Math.pow(c, exp), d: 1 }, vars: resVars } };
+                    const signHint = exp % 2 === 0 ? 'com que l’exponent és parell, el resultat és positiu' : 'com que l’exponent és senar, el resultat és negatiu';
                     return {
-                        tier: 3, inputMode: 'algebra', moduleTitle: 'Monomis: Producte amb fraccions', hint: 'Bloc 3 · Producte fraccionari',
-                        instruction: 'Multiplica i simplifica el resultat:',
-                        problemHTML: `(${renderMonomialHTML(f1, v1, true)}) · (${renderMonomialHTML(f2, v2, true)})`,
-                        problemText: `(${renderMonomialText(f1, v1, true)}) · (${renderMonomialText(f2, v2, true)})`,
+                        tier: 3, inputMode: 'algebra', moduleTitle: 'Monomis: Potència (3/3)', hint: 'Bloc 3 · Signe negatiu',
+                        instruction: 'Calcula la potència parant atenció al signe:',
+                        problemHTML: `(${renderMonomialHTML({ n: c, d: 1 }, vars, true)})<sup>${exp}</sup>`,
+                        problemText: `(${renderMonomialText({ n: c, d: 1 }, vars, true)})^${exp}`,
                         targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
-                        explanation: `Multipliquem numeradors entre si, denominadors entre si, simplifiquem la fracció i sumem exponents.`
+                        explanation: `(${c})${toSup(exp)} = ${Math.pow(c, exp)} (${signHint}) i multipliquem els exponents de les lletres per ${exp}.`
                     };
                 }
             }
         }
 
-        // --- MÒDUL 4: Polinomis Suma/Resta ---
+        // --- MÒDUL 4: Polinomis Suma/Resta (2 sumes, 2 restes, 2 sumes fracció, 1 suma 3 fraccions = 7) ---
         function generatePolyCoeffMap(maxDeg, allowFractions = false, minNonZero = 2) {
             const map = {};
             for (let d = 0; d <= maxDeg; d++) map[d] = { n: 0, d: 1 };
@@ -1857,13 +2004,14 @@
         function generateModule4Exercise(step) {
             const maxDeg = randInt(2, 3), degrees = [];
             for (let d = maxDeg; d >= 0; d--) degrees.push(d);
+            const subCount = `${state.mod4Hits[step] + 1}/${state.mod4Targets[step]}`;
 
             if (step === 1) {
                 const P = generatePolyCoeffMap(maxDeg, false, 2), Q = generatePolyCoeffMap(maxDeg, false, 2), R = {};
                 degrees.forEach(d => { R[d] = addFrac(P[d], Q[d]); });
                 return {
                     step: 1, isGridExercise: true, degrees, polyLabels: ['P(x)', 'Q(x)'], expectedRows: [P, Q], expectedResultRow: R, opSymbol: '+',
-                    moduleTitle: 'Polinomis: Suma amb graella', hint: 'Pas 1 de 4 · Suma de 2 polinomis',
+                    moduleTitle: 'Polinomis: Suma amb graella', hint: `Pas 1 (${subCount}) · Suma de 2 polinomis`,
                     instruction: 'Col·loca cada polinomi a la seva fila segons el grau i calcula P(x) + Q(x):',
                     problemHTML: `P(x) = ${coeffMapToPolyHTML(P, maxDeg)}<br>Q(x) = ${coeffMapToPolyHTML(Q, maxDeg)}`,
                     problemText: `P(x) = ${coeffMapToPolyText(P, maxDeg)} ; Q(x) = ${coeffMapToPolyText(Q, maxDeg)}`,
@@ -1875,7 +2023,7 @@
                 degrees.forEach(d => { R[d] = subFrac(P[d], Q[d]); });
                 return {
                     step: 2, isGridExercise: true, degrees, polyLabels: ['P(x)', 'Q(x)'], expectedRows: [P, Q], expectedResultRow: R, opSymbol: '−',
-                    moduleTitle: 'Polinomis: Resta amb graella', hint: 'Pas 2 de 4 · Resta de 2 polinomis',
+                    moduleTitle: 'Polinomis: Resta amb graella', hint: `Pas 2 (${subCount}) · Resta de 2 polinomis`,
                     instruction: 'Col·loca els termes de P(x) i Q(x) a les files i resta (P(x) − Q(x)):',
                     problemHTML: `P(x) = ${coeffMapToPolyHTML(P, maxDeg)}<br>Q(x) = ${coeffMapToPolyHTML(Q, maxDeg)}`,
                     problemText: `P(x) = ${coeffMapToPolyText(P, maxDeg)} ; Q(x) = ${coeffMapToPolyText(Q, maxDeg)}`,
@@ -1887,7 +2035,7 @@
                 degrees.forEach(d => { R[d] = addFrac(P[d], Q[d]); });
                 return {
                     step: 3, isGridExercise: true, degrees, polyLabels: ['P(x)', 'Q(x)'], expectedRows: [P, Q], expectedResultRow: R, opSymbol: '+',
-                    moduleTitle: 'Polinomis: Suma amb coeficients fraccionaris', hint: 'Pas 3 de 4 · 2 polinomis amb fraccions',
+                    moduleTitle: 'Polinomis: Suma amb coeficients fraccionaris', hint: `Pas 3 (${subCount}) · 2 polinomis amb fraccions`,
                     instruction: 'Ordena per graus i calcula P(x) + Q(x) simplificant les fraccions:',
                     problemHTML: `P(x) = ${coeffMapToPolyHTML(P, maxDeg)}<br>Q(x) = ${coeffMapToPolyHTML(Q, maxDeg)}`,
                     problemText: `P(x) = ${coeffMapToPolyText(P, maxDeg)} ; Q(x) = ${coeffMapToPolyText(Q, maxDeg)}`,
@@ -1899,7 +2047,7 @@
                 degrees.forEach(d => { R[d] = addFrac(addFrac(P[d], Q[d]), S[d]); });
                 return {
                     step: 4, isGridExercise: true, degrees, polyLabels: ['P(x)', 'Q(x)', 'R(x)'], expectedRows: [P, Q, S], expectedResultRow: R, opSymbol: '+',
-                    moduleTitle: 'Polinomis: Suma de 3 polinomis amb fraccions', hint: 'Pas 4 de 4 · 3 polinomis amb fraccions',
+                    moduleTitle: 'Polinomis: Suma de 3 polinomis amb fraccions', hint: `Pas 4 (${subCount}) · 3 polinomis amb fraccions`,
                     instruction: 'Ordena els 3 polinomis per grau i calcula P(x) + Q(x) + R(x):',
                     problemHTML: `P(x) = ${coeffMapToPolyHTML(P, maxDeg)}<br>Q(x) = ${coeffMapToPolyHTML(Q, maxDeg)}<br>R(x) = ${coeffMapToPolyHTML(S, maxDeg)}`,
                     problemText: `P(x) = ${coeffMapToPolyText(P, maxDeg)} ; Q(x) = ${coeffMapToPolyText(Q, maxDeg)} ; R(x) = ${coeffMapToPolyText(S, maxDeg)}`,
@@ -1909,7 +2057,7 @@
             }
         }
 
-        // --- MÒDUL 5: Polinomis Multiplicació ---
+        // --- MÒDUL 5: Polinomis Multiplicació (2 mon·pol, 2 2-var, 2 bin·bin, 1 fracció = 7) ---
         function multiplyPolyArrays(poly1, poly2) {
             const resMap = {};
             for (const t1 of poly1) {
@@ -1931,13 +2079,15 @@
         function polyArrayToText(arr) { return arr.map((t, i) => renderMonomialText(t.coef, t.vars, i === 0)).join(''); }
 
         function generateModule5Exercise(step) {
+            const subCount = `${state.mod5Hits[step] + 1}/${state.mod5Targets[step]}`;
+
             if (step === 1) {
                 const monom = [{ coef: { n: randNonZero(-4, 5), d: 1 }, vars: { x: randInt(1, 2) } }];
                 const poly = [{ coef: { n: randNonZero(-5, 5), d: 1 }, vars: { x: 2 } }, { coef: { n: randNonZero(-5, 5), d: 1 }, vars: { x: 1 } }, { coef: { n: randNonZero(-6, 6), d: 1 }, vars: {} }];
                 const targetMap = multiplyPolyArrays(monom, poly);
                 const mHtml = monom[0].coef.n < 0 ? `(${polyArrayToHTML(monom)})` : polyArrayToHTML(monom);
                 return {
-                    step: 1, inputMode: 'algebra', moduleTitle: 'Polinomis: Monomi per polinomi', hint: 'Exercici 1 de 4 · Propietat distributiva',
+                    step: 1, inputMode: 'algebra', moduleTitle: 'Polinomis: Monomi per polinomi', hint: `Bloc 1 (${subCount}) · Propietat distributiva`,
                     instruction: 'Multiplica el monomi per tots els termes del polinomi:',
                     problemHTML: `${mHtml} · (${polyArrayToHTML(poly)})`, problemText: `(${polyArrayToText(monom)}) · (${polyArrayToText(poly)})`,
                     targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
@@ -1949,7 +2099,7 @@
                 const targetMap = multiplyPolyArrays(monom, poly);
                 const mHtml = monom[0].coef.n < 0 ? `(${polyArrayToHTML(monom)})` : polyArrayToHTML(monom);
                 return {
-                    step: 2, inputMode: 'algebra', moduleTitle: 'Polinomis: Multiplicació amb dues variables', hint: 'Exercici 2 de 4 · Variables x i y',
+                    step: 2, inputMode: 'algebra', moduleTitle: 'Polinomis: Multiplicació amb dues variables', hint: `Bloc 2 (${subCount}) · Variables x i y`,
                     instruction: 'Desenvolupa el producte següent:',
                     problemHTML: `${mHtml} · (${polyArrayToHTML(poly)})`, problemText: `(${polyArrayToText(monom)}) · (${polyArrayToText(poly)})`,
                     targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
@@ -1960,7 +2110,7 @@
                 const b2 = [{ coef: { n: randNonZero(-4, 5), d: 1 }, vars: { x: 1 } }, { coef: { n: randNonZero(-6, 6), d: 1 }, vars: {} }];
                 const targetMap = multiplyPolyArrays(b1, b2);
                 return {
-                    step: 3, inputMode: 'algebra', moduleTitle: 'Polinomis: Producte de dos binomis', hint: 'Exercici 3 de 4 · Binomi per binomi',
+                    step: 3, inputMode: 'algebra', moduleTitle: 'Polinomis: Producte de dos binomis', hint: `Bloc 3 (${subCount}) · Binomi per binomi`,
                     instruction: 'Multiplica els dos binomis i redueix els termes semblants:',
                     problemHTML: `(${polyArrayToHTML(b1)}) · (${polyArrayToHTML(b2)})`, problemText: `(${polyArrayToText(b1)}) · (${polyArrayToText(b2)})`,
                     targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
@@ -1974,7 +2124,7 @@
                 const poly = [{ coef: { n: den * randNonZero(-2, 3), d: 1 }, vars: { x: 2 } }, { coef: simplifyFrac(randNonZero(-3, 3), 2), vars: { x: 1 } }, { coef: { n: den * randNonZero(-3, 3), d: 1 }, vars: {} }];
                 const targetMap = multiplyPolyArrays(monom, poly);
                 return {
-                    step: 4, inputMode: 'algebra', moduleTitle: 'Polinomis: Multiplicació amb fracció', hint: 'Exercici 4 de 4 · Coeficients fraccionaris',
+                    step: 4, inputMode: 'algebra', moduleTitle: 'Polinomis: Multiplicació amb fracció', hint: `Bloc 4 (${subCount}) · Coeficients fraccionaris`,
                     instruction: 'Multiplica i simplifica totes les fraccions resultants:',
                     problemHTML: `(${polyArrayToHTML(monom)}) · (${polyArrayToHTML(poly)})`, problemText: `(${polyArrayToText(monom)}) · (${polyArrayToText(poly)})`,
                     targetTermsMap: targetMap, solutionHTML: renderPolyMapHTML(targetMap), solutionText: renderPolyMapText(targetMap),
@@ -1987,8 +2137,8 @@
             if (state.selectedModule === 1) return generateModule1Exercise(getActiveTier());
             if (state.selectedModule === 2) return generateModule2Exercise(getActiveTier());
             if (state.selectedModule === 3) return generateModule3Exercise(getActiveTier());
-            if (state.selectedModule === 4) return generateModule4Exercise(state.mod4Step);
-            return generateModule5Exercise(state.mod5Step);
+            if (state.selectedModule === 4) return generateModule4Exercise(getActiveMod4Step());
+            return generateModule5Exercise(getActiveMod5Step());
         }
 
         // ==========================================
@@ -2206,7 +2356,10 @@
         }
 
         function getTotalModuleGoal() {
-            return (state.selectedModule === 4 || state.selectedModule === 5) ? 4 : 10;
+            if (state.selectedModule === 3) return 11; // 4 productes + 4 divisions + 3 potències
+            if (state.selectedModule === 4) return 7;  // 2 sumes + 2 restes + 2 sumes fracció + 1 suma 3 fraccions
+            if (state.selectedModule === 5) return 7;  // 2 mon·pol + 2 2-var + 2 bin·bin + 1 fracció
+            return 10;
         }
 
         function updateProgressUI() {
@@ -2220,13 +2373,17 @@
                 els.sublevelPillsGrid.classList.add('hidden');
                 els.mod5PillsGrid.classList.add('hidden');
                 els.mod4PillsGrid.classList.remove('hidden');
+                const activeStep = getActiveMod4Step();
                 const stepNames = ['Pas 1 · Suma', 'Pas 2 · Resta', 'Pas 3 · Suma fracció', 'Pas 4 · 3 fraccions'];
+                const shortNames = ['1. Suma', '2. Resta', '3. Fraccions', '4. 3 fraccions'];
                 els.difficultyBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
-                els.difficultyBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500"></span>${stepNames[state.mod4Step - 1]}`;
+                els.difficultyBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500"></span>${stepNames[activeStep - 1]}`;
                 for (let i = 1; i <= 4; i++) {
                     const pill = document.getElementById(`m4-pill-${i}`);
-                    pill.className = i < state.mod4Step ? 'py-1 px-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : (i === state.mod4Step ? 'py-1 px-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold' : 'py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200');
+                    pill.textContent = `${shortNames[i - 1]} (${state.mod4Hits[i]}/${state.mod4Targets[i]})`;
+                    const done = state.mod4Hits[i] >= state.mod4Targets[i];
+                    pill.className = done ? 'py-1 px-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : (i === activeStep ? 'py-1 px-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold' : 'py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200');
                 }
                 return;
             }
@@ -2235,13 +2392,17 @@
                 els.sublevelPillsGrid.classList.add('hidden');
                 els.mod4PillsGrid.classList.add('hidden');
                 els.mod5PillsGrid.classList.remove('hidden');
-                const stepNames = ['Producte 1 · Monomi·Polinomi', 'Producte 2 · 2 variables', 'Producte 3 · Binomi·Binomi', 'Producte 4 · Amb fracció'];
+                const activeStep = getActiveMod5Step();
+                const stepNames = ['Bloc 1 · Monomi·Polinomi', 'Bloc 2 · 2 variables', 'Bloc 3 · Binomi·Binomi', 'Bloc 4 · Amb fracció'];
+                const shortNames = ['1. Mon·Pol', '2. 2 var.', '3. Bin·Bin', '4. Fracció'];
                 els.difficultyBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
-                els.difficultyBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500"></span>${stepNames[state.mod5Step - 1]}`;
+                els.difficultyBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500"></span>${stepNames[activeStep - 1]}`;
                 for (let i = 1; i <= 4; i++) {
                     const pill = document.getElementById(`m5-pill-${i}`);
-                    pill.className = i < state.mod5Step ? 'py-1 px-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : (i === state.mod5Step ? 'py-1 px-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold' : 'py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200');
+                    pill.textContent = `${shortNames[i - 1]} (${state.mod5Hits[i]}/${state.mod5Targets[i]})`;
+                    const done = state.mod5Hits[i] >= state.mod5Targets[i];
+                    pill.className = done ? 'py-1 px-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : (i === activeStep ? 'py-1 px-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold' : 'py-1 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200');
                 }
                 return;
             }
@@ -2364,7 +2525,8 @@
                 els.feedbackBox.classList.remove('hidden');
 
                 if (allRowsCorrect) {
-                    state.score++; state.mod4Step++;
+                    state.score++;
+                    state.mod4Hits[ex.step]++;
                     els.feedbackBox.className = 'mt-5 p-5 rounded-2xl border border-emerald-200 bg-emerald-50/90 text-emerald-900 fade-in';
                     els.feedbackIcon.innerHTML = '<i data-lucide="check-circle" class="w-6 h-6 text-emerald-600"></i>';
                     els.feedbackTitle.textContent = 'Molt bé! Graella i resultat correctes';
@@ -2412,7 +2574,7 @@
 
             if (isCorrect) {
                 state.score++;
-                if (state.selectedModule === 5) state.mod5Step++;
+                if (state.selectedModule === 5) state.mod5Hits[ex.step]++;
                 else state.tierHits[ex.tier]++;
 
                 els.answerDisplayBox.classList.remove('border-slate-200', 'bg-slate-50');
@@ -2513,8 +2675,13 @@
             state.score = 0;
             state.attempts = 0;
             state.tierHits = { 1: 0, 2: 0, 3: 0 };
-            state.mod4Step = 1;
-            state.mod5Step = 1;
+            state.tierTargets = state.selectedModule === 3
+                ? { 1: 4, 2: 4, 3: 3 }
+                : { 1: 3, 2: 4, 3: 3 };
+            state.mod4Hits = { 1: 0, 2: 0, 3: 0, 4: 0 };
+            state.mod4Targets = { 1: 2, 2: 2, 3: 2, 4: 1 };
+            state.mod5Hits = { 1: 0, 2: 0, 3: 0, 4: 0 };
+            state.mod5Targets = { 1: 2, 2: 2, 3: 2, 4: 1 };
             state.history = [];
             state.rawExpression = '';
             state.isAnswered = false;
@@ -2609,7 +2776,6 @@
             });
         });
 
-        // Formulari d'entrada de la Pantalla 1
         els.loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const name = els.studentNameInput.value.trim();
@@ -2622,10 +2788,7 @@
             loginStudent(name);
         });
 
-        // Botó "Canviar d'usuari" de la Pantalla 2
         els.btnSwitchStudent.addEventListener('click', logoutToLoginScreen);
-
-        // Botó "Començar Mòdul X" de la Pantalla 2
         els.btnStartModule.addEventListener('click', startNewSession);
 
         document.querySelectorAll('.math-key').forEach(btn => {
@@ -2708,7 +2871,6 @@
             els.confirmClearBox.classList.add('hidden');
         });
 
-        // Estat inicial en carregar la pàgina
         const savedActiveStudent = localStorage.getItem(ACTIVE_STUDENT_KEY);
         if (savedActiveStudent) {
             loginStudent(savedActiveStudent);
