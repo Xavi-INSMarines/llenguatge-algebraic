@@ -121,29 +121,28 @@
     <main class="flex-grow flex items-center justify-center p-4 sm:p-6">
         <div class="w-full max-w-2xl">
 
-            <!-- PANTALLA 1: INICI, REGISTRE I SELECCIÓ DE MÒDULS -->
-            <section id="screen-start" class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-6 sm:p-10 fade-in">
-                <div class="text-center max-w-lg mx-auto">
+            <!-- PANTALLA 1: IDENTIFICACIÓ DE L'ALUMNE -->
+            <section id="screen-login" class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-6 sm:p-10 fade-in">
+                <div class="text-center max-w-md mx-auto">
                     <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 mb-5">
-                        <i data-lucide="calculator" class="w-8 h-8"></i>
+                        <i data-lucide="graduation-cap" class="w-8 h-8"></i>
                     </div>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
-                        Monomis i Polinomis
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+                        Identificació de l'alumnat
                     </h2>
-                    <p class="text-slate-600 text-sm sm:text-base mb-7 leading-relaxed">
-                        Completa cadascun dels mòduls següents per aconseguir les 5 estrelles en tots els nivells.
+                    <p class="text-slate-600 text-sm sm:text-base mb-8 leading-relaxed">
+                        Escriu el teu nom i les inicials dels cognoms per carregar el teu progrés, puntuacions i estrelles.
                     </p>
                 </div>
 
-                <form id="start-form" class="max-w-lg mx-auto space-y-6">
-                    <!-- Bloc d'identificació de l'alumne -->
-                    <div id="student-login-box">
+                <form id="login-form" class="max-w-md mx-auto space-y-5">
+                    <div>
                         <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-2">
-                            Nom i inicials dels cognoms, per exemple Anna R.J.
+                            Nom i inicials dels cognoms (ex. Anna R.J.)
                         </label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                                <i data-lucide="user" class="w-5 h-5"></i>
                             </div>
                             <input 
                                 type="text" 
@@ -155,46 +154,61 @@
                             >
                         </div>
                         <p id="name-error" class="hidden text-rose-600 text-xs font-medium mt-1.5 flex items-center gap-1">
-                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Si us plau, escriu el teu nom i inicials per començar.
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Si us plau, escriu el teu nom i inicials per entrar.
                         </p>
                     </div>
 
-                    <!-- Targeta d'alumne identificat -->
-                    <div id="student-locked-box" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-                                <i data-lucide="user-check" class="w-5 h-5"></i>
-                            </div>
-                            <div class="min-w-0">
-                                <span class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600">Sessió activa de</span>
-                                <span id="locked-student-name-text" class="block text-base font-extrabold text-slate-900 truncate">Anna R.J.</span>
-                            </div>
-                        </div>
-                        <button 
-                            type="button" 
-                            id="btn-switch-student"
-                            class="text-xs font-semibold text-slate-600 hover:text-rose-600 bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 px-3 py-2 rounded-xl transition-colors shrink-0"
-                        >
-                            Canviar de sessió
-                        </button>
-                    </div>
+                    <button 
+                        type="submit" 
+                        id="btn-login-submit"
+                        class="w-full py-4 px-6 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base rounded-2xl shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 transition-all"
+                    >
+                        <span>Entrar al meu espai</span>
+                        <i data-lucide="log-in" class="w-5 h-5"></i>
+                    </button>
+                </form>
 
-                    <!-- Confirmació per canviar d'alumne -->
-                    <div id="switch-student-confirm" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900 flex flex-col sm:flex-row items-center justify-between gap-2">
-                        <span>Vols tancar la sessió actual per entrar amb un altre nom? (El progrés queda desat).</span>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button type="button" id="btn-confirm-switch-yes" class="px-3 py-1.5 bg-amber-600 text-white font-bold rounded-lg hover:bg-amber-700">Sí, canviar</button>
-                            <button type="button" id="btn-confirm-switch-no" class="px-3 py-1.5 bg-white text-slate-700 font-semibold rounded-lg border border-slate-200">Cancel·lar</button>
+                <!-- Accés ràpid a perfils ja utilitzats en aquest dispositiu -->
+                <div id="saved-profiles-section" class="hidden max-w-md mx-auto mt-8 pt-6 border-t border-slate-100">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 text-center">
+                        Perfils recents en aquest dispositiu
+                    </p>
+                    <div id="saved-profiles-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </div>
+            </section>
+
+            <!-- PANTALLA 2: TAULER DE MÒDULS DE L'ALUMNE -->
+            <section id="screen-modules" class="hidden bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-6 sm:p-10 fade-in">
+                <!-- Capçalera de sessió activa de l'alumne -->
+                <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-4 mb-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <i data-lucide="user-check" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600">Sessió activa de</span>
+                            <span id="dashboard-student-name" class="block text-lg font-extrabold text-slate-900 truncate">Anna R.J.</span>
+                            <div id="dashboard-stars-row" class="flex items-center gap-1.5 mt-0.5"></div>
                         </div>
                     </div>
+                    <button 
+                        type="button" 
+                        id="btn-switch-student"
+                        class="w-full sm:w-auto text-xs font-semibold text-slate-600 hover:text-indigo-700 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 px-3.5 py-2.5 rounded-xl transition-colors flex items-center justify-center gap-1.5 shrink-0"
+                    >
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>Canviar d'usuari</span>
+                    </button>
+                </div>
 
+                <div class="max-w-lg mx-auto space-y-6">
                     <!-- Selecció de Mòduls -->
                     <div>
-                        <div class="flex items-center justify-between mb-2.5">
-                            <label class="block text-sm font-semibold text-slate-700">
-                                Selecciona un mòdul de treball
-                            </label>
-                            <span id="completed-modules-counter" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
+                                Mòduls de treball
+                            </h2>
+                            <span id="completed-modules-counter" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
                                 0 / 5 completats
                             </span>
                         </div>
@@ -287,18 +301,19 @@
                         </div>
                     </div>
 
-                    <!-- Botó d'inici -->
+                    <!-- Botó per iniciar el mòdul seleccionat -->
                     <button 
-                        type="submit" 
+                        type="button" 
+                        id="btn-start-module"
                         class="w-full py-4 px-6 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base rounded-2xl shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 transition-all"
                     >
-                        <span id="btn-start-label">Començar a practicar</span>
+                        <span id="btn-start-label">Començar Mòdul 1</span>
                         <i data-lucide="arrow-right" class="w-5 h-5"></i>
                     </button>
-                </form>
+                </div>
             </section>
 
-            <!-- PANTALLA 2: PRÀCTICA INTERACTIVA -->
+            <!-- PANTALLA 3: PRÀCTICA INTERACTIVA -->
             <section id="screen-practice" class="hidden space-y-5 fade-in">
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
                     <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
@@ -499,7 +514,7 @@
                 </div>
             </section>
 
-            <!-- PANTALLA 3: INFORME FINAL I QUALIFICACIÓ -->
+            <!-- PANTALLA 4: INFORME FINAL I QUALIFICACIÓ -->
             <section id="screen-results" class="hidden bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-6 sm:p-10 fade-in">
                 <div class="text-center max-w-md mx-auto mb-6">
                     <div id="result-trophy-bg" class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-amber-100 text-amber-600 mb-4 shadow-sm">
@@ -567,8 +582,8 @@
                         id="btn-back-menu" 
                         class="flex-1 py-3.5 px-5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-2xl flex items-center justify-center gap-2 transition-all"
                     >
-                        <i data-lucide="home" class="w-4 h-4"></i>
-                        <span>Tornar al menú inicial</span>
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                        <span>Tornar als mòduls</span>
                     </button>
                 </div>
             </section>
@@ -751,15 +766,84 @@
             try { localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(profiles)); } catch {}
         }
 
+        function parseModuleNumberFromName(moduleName) {
+            if (!moduleName) return null;
+            const match = String(moduleName).trim().match(/^([1-5])\./);
+            return match ? parseInt(match[1], 10) : null;
+        }
+
         function getStudentProfile(name) {
             const key = normalizeStudentKey(name);
             if (!key) return null;
             const profiles = getAllProfiles();
             if (!profiles[key]) {
                 profiles[key] = { displayName: name.trim(), modules: {} };
-                saveAllProfiles(profiles);
+            } else if (name.trim()) {
+                profiles[key].displayName = name.trim();
             }
+
+            // Reconstruir/sincronitzar també amb l'historial local de resultats per si s'havia esborrat el perfil
+            const localRecs = getLocalRecords();
+            localRecs.forEach(rec => {
+                if (normalizeStudentKey(rec.studentName) === key) {
+                    const modNum = parseModuleNumberFromName(rec.moduleName);
+                    const gradeVal = parseFloat(rec.grade);
+                    if (modNum && !isNaN(gradeVal)) {
+                        const prev = profiles[key].modules[modNum];
+                        if (!prev || gradeVal > prev.bestGrade) {
+                            profiles[key].modules[modNum] = {
+                                bestGrade: gradeVal,
+                                stars: calculateStarsForGrade(gradeVal),
+                                updatedAt: rec.timestamp || Date.now()
+                            };
+                        }
+                    }
+                }
+            });
+
+            saveAllProfiles(profiles);
             return profiles[key];
+        }
+
+        // Sincronitza el perfil amb el núvol (Supabase) en entrar
+        async function syncStudentProfileWithSupabase(studentName) {
+            if (!isSupabaseConfigured() || !studentName) return;
+            const key = normalizeStudentKey(studentName);
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/student_results?select=*&order=id.desc`, {
+                    headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
+                });
+                if (!res.ok) return;
+                const rows = await res.json();
+                const profiles = getAllProfiles();
+                if (!profiles[key]) profiles[key] = { displayName: studentName.trim(), modules: {} };
+
+                let changed = false;
+                rows.forEach(r => {
+                    if (normalizeStudentKey(r.student_name) === key) {
+                        const modNum = parseModuleNumberFromName(r.module_name);
+                        const gradeVal = parseFloat(r.grade);
+                        if (modNum && !isNaN(gradeVal)) {
+                            const prev = profiles[key].modules[modNum];
+                            if (!prev || gradeVal > prev.bestGrade) {
+                                profiles[key].modules[modNum] = {
+                                    bestGrade: gradeVal,
+                                    stars: calculateStarsForGrade(gradeVal),
+                                    updatedAt: Number(r.timestamp) || Date.now()
+                                };
+                                changed = true;
+                            }
+                        }
+                    }
+                });
+
+                if (changed) {
+                    saveAllProfiles(profiles);
+                    if (normalizeStudentKey(state.studentName) === key) {
+                        refreshStudentDashboardUI();
+                    }
+                }
+            } catch (e) {}
         }
 
         function calculateStarsForGrade(grade) {
@@ -816,20 +900,49 @@
             return { isNewRecord: false, bestGrade: prevData.bestGrade, bestStars: prevData.stars };
         }
 
+        function renderSavedProfilesQuickLogin() {
+            const profiles = getAllProfiles();
+            const keys = Object.keys(profiles);
+            if (keys.length === 0) {
+                els.savedProfilesSection.classList.add('hidden');
+                return;
+            }
+
+            els.savedProfilesSection.classList.remove('hidden');
+            els.savedProfilesList.innerHTML = keys.map(k => {
+                const p = profiles[k];
+                const completedCount = Object.keys(p.modules || {}).length;
+                const avgStars = completedCount > 0
+                    ? Object.values(p.modules).reduce((s, m) => s + (m.stars || 0), 0) / completedCount
+                    : 0;
+                return `
+                    <button 
+                        type="button" 
+                        data-profile-name="${p.displayName.replace(/"/g, '&quot;')}"
+                        class="quick-profile-btn p-3 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 hover:bg-indigo-50/50 text-left flex items-center justify-between gap-2 transition-all"
+                    >
+                        <div class="min-w-0">
+                            <span class="block text-sm font-bold text-slate-800 truncate">${p.displayName}</span>
+                            <span class="block text-[11px] text-slate-500">${completedCount}/5 mòduls</span>
+                        </div>
+                        <div class="shrink-0">
+                            ${renderStarsSVG(avgStars, 'w-3 h-3')}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.quick-profile-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    loginStudent(btn.dataset.profileName);
+                });
+            });
+        }
+
         function refreshStudentDashboardUI() {
             const name = state.studentName;
-            const hasStudent = Boolean(name && name.trim());
-
-            if (!hasStudent) {
+            if (!name || !name.trim()) {
                 els.headerStudentProfile.classList.add('hidden');
-                els.studentLoginBox.classList.remove('hidden');
-                els.studentLockedBox.classList.add('hidden');
-                els.switchStudentConfirm.classList.add('hidden');
-                els.completedModulesCounter.textContent = '0 / 5 completats';
-                for (let m = 1; m <= 5; m++) {
-                    const badge = document.getElementById(`module-badge-${m}`);
-                    if (badge) badge.innerHTML = '';
-                }
                 return;
             }
 
@@ -837,21 +950,24 @@
             const completedKeys = Object.keys(profile.modules);
             const completedCount = completedKeys.length;
 
-            els.studentLoginBox.classList.add('hidden');
-            els.studentLockedBox.classList.remove('hidden');
-            els.lockedStudentNameText.textContent = profile.displayName;
-
+            // 1. Capçalera superior amb nom i mitjana d'estrelles
             els.headerStudentProfile.classList.remove('hidden');
             els.displayStudentName.textContent = profile.displayName;
+            els.dashboardStudentName.textContent = profile.displayName;
 
+            let starsSummaryHTML = '';
             if (completedCount === 0) {
-                els.headerStarsContainer.innerHTML = `${renderStarsSVG(0, 'w-3.5 h-3.5')}<span class="text-xs font-bold text-slate-400 ml-0.5">—</span>`;
+                starsSummaryHTML = `${renderStarsSVG(0, 'w-3.5 h-3.5')}<span class="text-xs font-bold text-slate-400 ml-0.5">—</span>`;
+                els.dashboardStarsRow.innerHTML = `<span class="text-xs text-slate-500">Encara no has completat cap mòdul</span>`;
             } else {
                 const totalStars = completedKeys.reduce((acc, k) => acc + (profile.modules[k].stars || 0), 0);
                 const avgStars = totalStars / completedCount;
-                els.headerStarsContainer.innerHTML = `${renderStarsSVG(avgStars, 'w-3.5 h-3.5')}<span class="text-xs font-extrabold text-amber-600 ml-0.5">${avgStars.toFixed(1)}</span>`;
+                starsSummaryHTML = `${renderStarsSVG(avgStars, 'w-3.5 h-3.5')}<span class="text-xs font-extrabold text-amber-600 ml-0.5">${avgStars.toFixed(1)}</span>`;
+                els.dashboardStarsRow.innerHTML = `${renderStarsSVG(avgStars, 'w-4 h-4')}<span class="text-xs font-bold text-amber-700 ml-1">Mitjana: ${avgStars.toFixed(1)} / 5 estrelles</span>`;
             }
+            els.headerStarsContainer.innerHTML = starsSummaryHTML;
 
+            // 2. Comptador i targetes de cada mòdul
             els.completedModulesCounter.textContent = `${completedCount} / 5 completats`;
 
             for (let m = 1; m <= 5; m++) {
@@ -869,6 +985,49 @@
                     badge.innerHTML = `<span class="text-[11px] font-medium text-slate-400">Pendent</span>`;
                 }
             }
+
+            els.btnStartLabel.textContent = `Començar Mòdul ${state.selectedModule}`;
+        }
+
+        function loginStudent(rawName) {
+            const cleanName = (rawName || '').trim();
+            if (!cleanName) return;
+
+            const profile = getStudentProfile(cleanName);
+            state.studentName = profile.displayName;
+            localStorage.setItem(ACTIVE_STUDENT_KEY, state.studentName);
+
+            els.screenLogin.classList.add('hidden');
+            els.screenPractice.classList.add('hidden');
+            els.screenResults.classList.add('hidden');
+            els.headerPracticeScore.classList.add('hidden');
+            els.btnOpenTeacher.classList.remove('hidden');
+            els.screenModules.classList.remove('hidden');
+
+            refreshStudentDashboardUI();
+            lucide.createIcons();
+
+            // Sincronitza en segon pla amb Supabase per recuperar notes d'altres sessions
+            syncStudentProfileWithSupabase(state.studentName);
+        }
+
+        function logoutToLoginScreen() {
+            state.studentName = '';
+            localStorage.removeItem(ACTIVE_STUDENT_KEY);
+
+            els.screenModules.classList.add('hidden');
+            els.screenPractice.classList.add('hidden');
+            els.screenResults.classList.add('hidden');
+            els.headerStudentProfile.classList.add('hidden');
+            els.headerPracticeScore.classList.add('hidden');
+            els.btnOpenTeacher.classList.remove('hidden');
+            els.screenLogin.classList.remove('hidden');
+
+            els.studentNameInput.value = '';
+            els.nameError.classList.add('hidden');
+            renderSavedProfilesQuickLogin();
+            lucide.createIcons();
+            setTimeout(() => els.studentNameInput.focus(), 50);
         }
 
         async function fetchSupabaseResults() {
@@ -1012,26 +1171,27 @@
         };
 
         const els = {
-            screenStart: document.getElementById('screen-start'),
+            screenLogin: document.getElementById('screen-login'),
+            screenModules: document.getElementById('screen-modules'),
             screenPractice: document.getElementById('screen-practice'),
             screenResults: document.getElementById('screen-results'),
+            loginForm: document.getElementById('login-form'),
+            studentNameInput: document.getElementById('student-name'),
+            nameError: document.getElementById('name-error'),
+            savedProfilesSection: document.getElementById('saved-profiles-section'),
+            savedProfilesList: document.getElementById('saved-profiles-list'),
+            dashboardStudentName: document.getElementById('dashboard-student-name'),
+            dashboardStarsRow: document.getElementById('dashboard-stars-row'),
+            btnSwitchStudent: document.getElementById('btn-switch-student'),
+            btnStartModule: document.getElementById('btn-start-module'),
+            btnStartLabel: document.getElementById('btn-start-label'),
             headerStudentProfile: document.getElementById('header-student-profile'),
             headerStarsContainer: document.getElementById('header-stars-container'),
             headerPracticeScore: document.getElementById('header-practice-score'),
             displayStudentName: document.getElementById('display-student-name'),
             scoreBadge: document.getElementById('score-badge'),
             btnOpenTeacher: document.getElementById('btn-open-teacher'),
-            startForm: document.getElementById('start-form'),
-            studentLoginBox: document.getElementById('student-login-box'),
-            studentLockedBox: document.getElementById('student-locked-box'),
-            lockedStudentNameText: document.getElementById('locked-student-name-text'),
-            btnSwitchStudent: document.getElementById('btn-switch-student'),
-            switchStudentConfirm: document.getElementById('switch-student-confirm'),
-            btnConfirmSwitchYes: document.getElementById('btn-confirm-switch-yes'),
-            btnConfirmSwitchNo: document.getElementById('btn-confirm-switch-no'),
             completedModulesCounter: document.getElementById('completed-modules-counter'),
-            studentNameInput: document.getElementById('student-name'),
-            nameError: document.getElementById('name-error'),
             moduleCards: document.querySelectorAll('.module-card'),
             difficultyBadge: document.getElementById('difficulty-badge'),
             progressText: document.getElementById('progress-text'),
@@ -1290,33 +1450,8 @@
         // ==========================================
         // 5. GENERADORS D'EXERCICIS DELS 5 MÒDULS
         // ==========================================
-        function buildPolyFromRandomTerms(numTerms, maxDeg, allowFrac = false) {
-            const degs = [];
-            while (degs.length < numTerms) {
-                const d = randInt(0, maxDeg);
-                if (!degs.includes(d)) degs.push(d);
-            }
-            return degs.map(d => {
-                let c;
-                if (allowFrac && Math.random() < 0.45) {
-                    const den = pickRandom([2, 3, 4, 5]);
-                    let num = randNonZero(-5, 5);
-                    if (num % den === 0) num += 1;
-                    c = simplifyFrac(num, den);
-                } else {
-                    c = { n: randNonZero(-6, 6), d: 1 };
-                }
-                return { coef: c, vars: d > 0 ? { x: d } : {}, deg: d };
-            });
-        }
-
-        // --- MÒDUL 1: Teoria bàsica ---
         function generateModule1Exercise(tier) {
             if (tier === 1) {
-                // 3 preguntes de grau:
-                // Encert 0 -> 1 variable (x)
-                // Encert 1 -> 2 variables (x, y)
-                // Encert 2 -> 3 variables (x, y, z)
                 const stepIdx = state.tierHits[1];
                 const numTerms = randInt(3, 4);
                 const terms = [];
@@ -1327,12 +1462,10 @@
                     let deg = 0;
 
                     if (stepIdx === 0) {
-                        // 1 sola lletra
                         const d = terms.length === 0 ? randInt(3, 6) : randInt(0, 5);
                         if (d > 0) vars.x = d;
                         deg = d;
                     } else if (stepIdx === 1) {
-                        // 2 lletres (x, y) amb diferents exponents
                         const pattern = randInt(0, 3);
                         if (pattern === 0) {
                             const dx = randInt(1, 4), dy = randInt(1, 3);
@@ -1344,10 +1477,9 @@
                             const dy = randInt(1, 5);
                             vars.y = dy; deg = dy;
                         } else {
-                            deg = 0; // terme independent
+                            deg = 0;
                         }
                     } else {
-                        // 3 lletres (x, y, z) amb diferents exponents
                         const pattern = randInt(0, 3);
                         if (pattern === 0) {
                             const dx = randInt(1, 3), dy = randInt(1, 3), dz = randInt(1, 3);
@@ -1371,7 +1503,6 @@
                     }
                 }
 
-                // Assegurem que apareguin totes les variables corresponents al pas (2 o 3 variables)
                 if (stepIdx === 1) {
                     const hasX = terms.some(t => t.vars.x > 0);
                     const hasY = terms.some(t => t.vars.y > 0);
@@ -1429,17 +1560,12 @@
                     explanation: constVal === 0 ? `Tots els termes porten la part literal x, per tant el terme independent és 0.` : `El terme independent és el número que no va multiplicat per cap variable: ${constVal}.`
                 };
             } else {
-                // Bloc 3 · Construcció algebraica (3 preguntes):
-                // Encert 0 -> Construir un MONOMI a partir de coeficient, variables i grau
-                // Encert 1 -> Construir un POLINOMI només amb el grau i el terme independent (validació flexible)
-                // Encert 2 -> Construir un POLINOMI complet amb tots els coeficients, grau i terme independent
                 const stepIdx = state.tierHits[3];
                 const targetMap = {};
                 let problemDesc = '';
                 let explanation = '';
 
                 if (stepIdx === 0) {
-                    // 1r enunciat: Monomi
                     const useTwoVars = Math.random() < 0.5;
                     const coef = randNonZero(-8, 8);
                     if (!useTwoVars) {
@@ -1470,10 +1596,8 @@
                         explanation
                     };
                 } else if (stepIdx === 1) {
-                    // 2n enunciat: Polinomi només amb grau i terme independent
                     const deg = randInt(2, 5);
                     const cConst = randNonZero(-9, 9);
-                    // Exemple de referència per mostrar si falla
                     targetMap[getCanonicalVarKey({ x: deg })] = { coef: { n: 1, d: 1 }, vars: { x: deg } };
                     targetMap[getCanonicalVarKey({})] = { coef: { n: cConst, d: 1 }, vars: {} };
 
@@ -1496,7 +1620,6 @@
                             for (const k of keys) {
                                 const term = userMap[k];
                                 const varNames = Object.keys(term.vars);
-                                // Només es permet la variable x (o terme independent)
                                 if (varNames.some(v => v !== 'x')) return false;
                                 const d = term.vars.x || 0;
                                 if (d > maxUserDeg) maxUserDeg = d;
@@ -1509,7 +1632,6 @@
                         explanation
                     };
                 } else {
-                    // 3r enunciat: Polinomi complet amb coeficients, grau i terme independent
                     const deg = randInt(3, 5);
                     const cLead = randNonZero(-6, 6);
                     const cConst = randNonZero(-8, 8);
@@ -2401,20 +2523,22 @@
             refreshStudentDashboardUI();
             els.headerPracticeScore.classList.remove('hidden');
             els.btnOpenTeacher.classList.add('hidden');
-            els.screenStart.classList.add('hidden');
+            els.screenLogin.classList.add('hidden');
+            els.screenModules.classList.add('hidden');
             els.screenResults.classList.add('hidden');
             els.screenPractice.classList.remove('hidden');
 
             loadNewExercise();
         }
 
-        function returnToMainMenu() {
+        function returnToModulesDashboard() {
             els.screenPractice.classList.add('hidden');
             els.screenResults.classList.add('hidden');
             els.headerPracticeScore.classList.add('hidden');
             els.btnOpenTeacher.classList.remove('hidden');
-            els.screenStart.classList.remove('hidden');
+            els.screenModules.classList.remove('hidden');
             refreshStudentDashboardUI();
+            lucide.createIcons();
         }
 
         // ==========================================
@@ -2458,6 +2582,8 @@
             card.addEventListener('click', () => {
                 const modNum = parseInt(card.dataset.module, 10);
                 state.selectedModule = modNum;
+                els.btnStartLabel.textContent = `Començar Mòdul ${modNum}`;
+
                 els.moduleCards.forEach(c => {
                     const isSelected = parseInt(c.dataset.module, 10) === modNum;
                     const iconBox = c.querySelector('.module-icon');
@@ -2483,38 +2609,24 @@
             });
         });
 
-        els.startForm.addEventListener('submit', (e) => {
+        // Formulari d'entrada de la Pantalla 1
+        els.loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            if (!state.studentName) {
-                const name = els.studentNameInput.value.trim();
-                if (!name) {
-                    els.nameError.classList.remove('hidden');
-                    els.studentNameInput.focus();
-                    return;
-                }
-                els.nameError.classList.add('hidden');
-                const profile = getStudentProfile(name);
-                state.studentName = profile.displayName;
-                localStorage.setItem(ACTIVE_STUDENT_KEY, state.studentName);
+            const name = els.studentNameInput.value.trim();
+            if (!name) {
+                els.nameError.classList.remove('hidden');
+                els.studentNameInput.focus();
+                return;
             }
-            startNewSession();
+            els.nameError.classList.add('hidden');
+            loginStudent(name);
         });
 
-        els.btnSwitchStudent.addEventListener('click', () => {
-            els.switchStudentConfirm.classList.remove('hidden');
-        });
+        // Botó "Canviar d'usuari" de la Pantalla 2
+        els.btnSwitchStudent.addEventListener('click', logoutToLoginScreen);
 
-        els.btnConfirmSwitchNo.addEventListener('click', () => {
-            els.switchStudentConfirm.classList.add('hidden');
-        });
-
-        els.btnConfirmSwitchYes.addEventListener('click', () => {
-            state.studentName = '';
-            localStorage.removeItem(ACTIVE_STUDENT_KEY);
-            els.studentNameInput.value = '';
-            refreshStudentDashboardUI();
-            els.studentNameInput.focus();
-        });
+        // Botó "Començar Mòdul X" de la Pantalla 2
+        els.btnStartModule.addEventListener('click', startNewSession);
 
         document.querySelectorAll('.math-key').forEach(btn => {
             btn.addEventListener('click', () => handleVirtualKey(btn.dataset.action, btn.dataset.val));
@@ -2559,10 +2671,10 @@
         });
 
         els.btnRestartSame.addEventListener('click', startNewSession);
-        els.btnBackMenu.addEventListener('click', returnToMainMenu);
+        els.btnBackMenu.addEventListener('click', returnToModulesDashboard);
         document.getElementById('header-logo').addEventListener('click', () => {
-            if (!els.screenStart.classList.contains('hidden')) return;
-            returnToMainMenu();
+            if (!state.studentName) return;
+            returnToModulesDashboard();
         });
 
         els.btnOpenTeacher.addEventListener('click', () => {
@@ -2596,14 +2708,15 @@
             els.confirmClearBox.classList.add('hidden');
         });
 
+        // Estat inicial en carregar la pàgina
         const savedActiveStudent = localStorage.getItem(ACTIVE_STUDENT_KEY);
         if (savedActiveStudent) {
-            const profile = getStudentProfile(savedActiveStudent);
-            state.studentName = profile.displayName;
+            loginStudent(savedActiveStudent);
+        } else {
+            renderSavedProfilesQuickLogin();
+            lucide.createIcons();
         }
-        refreshStudentDashboardUI();
 
-        lucide.createIcons();
         initFirebase();
     </script>
 </body>
